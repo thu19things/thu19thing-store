@@ -1,0 +1,3478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>thu19things — สั่งผลิตสินค้า & เช็กสถานะออเดอร์</title>
+  <style>
+    /* =========================================================================
+       thu19things Storefront — 100% Self-Contained Pastel CSS
+       Zero External Scripts / Zero External Fonts = Instant Load on iPad/Safari
+       ========================================================================= */
+    :root {
+      --bg-page: #FCFBF9;
+      --surface-white: #FFFFFF;
+      --text-main: #43323B;
+      --text-muted: #7C6772;
+
+      /* Left Panel: Pastel Pink Catalog */
+      --pink-bg: #FFF9FB;
+      --pink-border: #F5D3E0;
+      --pink-soft: #FDF0F5;
+      --pink-accent: #EA88A8;
+      --pink-accent-dark: #D56A8D;
+      --pink-text: #B84B72;
+
+      /* Right Panel: Pastel Sage/Mint Summary & Cart */
+      --mint-bg: #F7FCF9;
+      --mint-border: #CBE8D7;
+      --mint-soft: #EAF6EF;
+      --mint-accent: #659B7D;
+      --mint-accent-dark: #518367;
+      --mint-text: #3B6950;
+
+      /* Alerts & Statuses */
+      --amber-bg: #FFF8EB;
+      --amber-border: #F5DCAB;
+      --amber-text: #8B5716;
+      --danger-bg: #FFF1F4;
+      --danger-border: #F43F5E;
+      --danger-text: #9F1239;
+
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-soft: 0 4px 16px rgba(67, 50, 59, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Sukhumvit Set", "Thonburi", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.16s ease, transform 0.1s ease, opacity 0.16s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       Sticky Header with Custom Logo Slot (logo.png + Click-to-Preview Upload)
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--pink-border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-slot {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--pink-bg);
+      border: 1.5px dashed var(--pink-accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .brand-logo-slot.has-image {
+      border-style: solid;
+      border-color: var(--pink-border);
+      background: #FFFFFF;
+    }
+
+    .brand-logo-slot:hover {
+      border-color: var(--pink-accent-dark);
+      background: var(--pink-soft);
+    }
+
+    .brand-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .logo-placeholder-text {
+      text-align: center;
+      line-height: 1.15;
+      color: var(--pink-text);
+      font-weight: 800;
+      font-size: 10px;
+      padding: 2px;
+    }
+
+    .logo-placeholder-text span {
+      display: block;
+      font-size: 8.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .logo-reset-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-white);
+      border: 1px solid var(--pink-border);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--mint-accent);
+      border-color: var(--mint-accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(101, 155, 125, 0.25);
+    }
+
+    .cart-pill-count {
+      background: rgba(255, 255, 255, 0.28);
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .nav-btn:not(.active) .cart-pill-count {
+      background: var(--pink-soft);
+      color: var(--pink-text);
+    }
+
+    /* =========================================================================
+       Unpaid Order Recovery Banner
+       ========================================================================= */
+    .recovery-banner {
+      max-width: 1360px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+    }
+
+    .recovery-card {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--amber-text);
+    }
+
+    .recovery-btn {
+      background: var(--pink-accent-dark);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       Main Layout & Two Pastel Columns
+       ========================================================================= */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 16px 92px;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .shop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-pink {
+      background: var(--pink-bg);
+      border: 1px solid var(--pink-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-mint {
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .panel-pink .panel-title { color: var(--pink-text); }
+    .panel-mint .panel-title { color: var(--mint-text); }
+
+    .panel-desc {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Filter Pills & Search */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .filter-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--surface-white);
+      border: 1px solid var(--pink-border);
+      color: var(--text-muted);
+    }
+
+    .filter-tab.active {
+      background: var(--pink-accent);
+      border-color: var(--pink-accent);
+      color: #FFFFFF;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--pink-border);
+      background: var(--surface-white);
+      font-size: 13px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--pink-accent-dark);
+    }
+
+    /* Product Cards Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .product-card {
+      background: var(--surface-white);
+      border: 1px solid var(--pink-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .thumb-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-cat {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--pink-soft);
+      color: var(--pink-text);
+    }
+
+    .price-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .product-name {
+      margin: 4px 0 2px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    .min-hint {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--pink-text);
+      font-weight: 600;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .select-box, .text-input, .num-input, .textarea-box {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--pink-border);
+      background: var(--surface-white);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .panel-mint .select-box,
+    .panel-mint .text-input,
+    .panel-mint .num-input,
+    .panel-mint .textarea-box {
+      border-color: var(--mint-border);
+    }
+
+    .select-box:focus, .text-input:focus, .num-input:focus, .textarea-box:focus {
+      border-color: var(--pink-accent-dark);
+    }
+
+    .panel-mint .text-input:focus,
+    .panel-mint .num-input:focus,
+    .panel-mint .textarea-box:focus {
+      border-color: var(--mint-accent-dark);
+    }
+
+    .locked-field {
+      background: #F4F7F5 !important;
+      color: var(--text-muted) !important;
+      cursor: not-allowed;
+    }
+
+    /* Per-Design Rows & Toggle */
+    .design-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .mode-toggle-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+    }
+
+    .mode-toggle-btn.active {
+      background: var(--pink-accent);
+      color: #FFFFFF;
+      border-color: var(--pink-accent);
+    }
+
+    .design-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .design-row {
+      display: grid;
+      grid-template-columns: 1.5fr 0.85fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .design-row.no-remove {
+      grid-template-columns: 1.5fr 0.85fr;
+    }
+
+    .remove-row-btn {
+      width: 30px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--pink-soft);
+      color: var(--pink-text);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .add-row-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: var(--pink-soft);
+      border: 1px dashed var(--pink-accent);
+      color: var(--pink-text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .equal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-subtotal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: var(--radius-md);
+      background: var(--pink-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid var(--pink-soft);
+    }
+
+    .unit-price-big {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .unit-price-big small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .add-cart-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--pink-accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .add-cart-btn:hover {
+      background: var(--pink-accent-dark);
+    }
+
+    /* Right Panel Cart & Summary */
+    .clear-cart-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-white);
+      border: 1px solid var(--mint-border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sub-box {
+      background: var(--surface-white);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .empty-cart-box {
+      text-align: center;
+      padding: 22px 12px;
+      border: 1px dashed var(--mint-border);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .cart-item-card {
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .cart-item-top {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .cart-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--mint-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .del-cart-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-callout {
+      background: #FFFFFF;
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .info-callout-title {
+      font-weight: 800;
+      color: var(--mint-text);
+      margin: 0 0 6px;
+      font-size: 12.5px;
+    }
+
+    .code-breakdown-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .code-breakdown-grid strong {
+      color: var(--pink-text);
+    }
+
+    .policy-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--pink-border);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .policy-box-title {
+      font-weight: 800;
+      color: var(--pink-text);
+      font-size: 13px;
+      margin: 0 0 6px;
+    }
+
+    .policy-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .policy-list li {
+      margin-bottom: 5px;
+    }
+
+    .policy-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .pdpa-callout {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--amber-text);
+      line-height: 1.55;
+    }
+
+    .totals-box {
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .total-row.grand {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--mint-border);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--mint-text);
+      margin-bottom: 0;
+    }
+
+    .summary-copy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--mint-accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .locked-summary-textarea {
+      width: 100%;
+      min-height: 118px;
+      resize: none;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--mint-border);
+      background: #F8FCFA;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .submit-order-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: var(--mint-accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(101, 155, 125, 0.25);
+    }
+
+    .submit-order-btn:hover {
+      background: var(--mint-accent-dark);
+    }
+
+    /* =========================================================================
+       Tracker View (Customer-Only View + Step 5 Pre-Packing Photos & EMS)
+       ========================================================================= */
+    .tracker-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .tracker-search-card {
+      background: var(--surface-white);
+      border: 1px solid var(--pink-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+    }
+
+    .tracker-search-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .tracker-search-row {
+        flex-direction: column;
+      }
+    }
+
+    .verify-card {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+      color: var(--amber-text);
+    }
+
+    .verify-title {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #78350F;
+    }
+
+    .verify-desc {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+    }
+
+    .tester-tip-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--pink-bg);
+      border: 1px dashed var(--pink-border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .tracker-result-card {
+      background: var(--surface-white);
+      border: 1px solid var(--mint-border);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .urgent-deadline-box {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      color: var(--danger-text);
+    }
+
+    .countdown-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #FECDD3;
+      font-size: 13px;
+      font-weight: 800;
+      color: #BE123C;
+    }
+
+    .status-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .badge-wait { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .badge-check { background: var(--pink-soft); color: var(--pink-text); border: 1px solid var(--pink-border); }
+    .badge-ok { background: var(--mint-soft); color: var(--mint-text); border: 1px solid var(--mint-border); }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .timeline-step {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      background: #FAF8F6;
+      border: 1px solid #ECE6E9;
+      color: var(--text-muted);
+    }
+
+    .timeline-step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timeline-step.done {
+      background: var(--mint-soft);
+      border-color: var(--mint-border);
+      color: var(--mint-text);
+      font-weight: 700;
+    }
+
+    .timeline-step.current {
+      background: var(--pink-soft);
+      border: 2px solid var(--pink-accent);
+      color: var(--pink-text);
+      font-weight: 800;
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: #E8E0E4;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .timeline-step.done .step-dot { background: var(--mint-accent); color: #FFFFFF; }
+    .timeline-step.current .step-dot { background: var(--pink-accent); color: #FFFFFF; }
+
+    /* Step 5 Embedded Box (EMS Tracking + Pre-Packing Photos) */
+    .step5-shipped-box {
+      background: #FFFFFF;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text-main);
+      font-weight: 400;
+    }
+
+    .ems-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--mint-soft);
+      border: 1px solid var(--mint-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .packing-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .packing-photo-item {
+      background: #FFFBFD;
+      border: 1px solid var(--pink-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .packing-photo-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(67, 50, 59, 0.08);
+    }
+
+    .packing-photo-visual {
+      position: relative;
+      width: 100%;
+      background: #FDF7FA;
+    }
+
+    .packing-photo-visual svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .photo-zoom-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(67, 50, 59, 0.82);
+      color: #FFFFFF;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .packing-photo-meta {
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .packing-photo-meta strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .packing-photo-meta span {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .payment-box {
+      background: var(--pink-bg);
+      border: 1px solid var(--pink-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    .qr-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .slip-preview-img {
+      max-width: 220px;
+      max-height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--mint-border);
+      display: block;
+      margin-top: 8px;
+    }
+
+    /* Lightbox & Confirmation Modals */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(34, 24, 30, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--pink-border);
+      max-width: 680px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .confirm-modal-box {
+      background: #FFFFFF;
+      border-radius: var(--radius-xl);
+      border: 1.5px solid var(--mint-border);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .channel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--pink-soft);
+      color: var(--pink-text);
+      border: 1px solid var(--pink-border);
+    }
+
+    .channel-pill.chat {
+      background: var(--mint-soft);
+      color: var(--mint-text);
+      border-color: var(--mint-border);
+    }
+
+    /* Mobile Bottom Quick Summary Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--mint-border);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .mobile-bar.show-on-shop {
+        display: flex;
+      }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #43323B;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(67, 50, 59, 0.25);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation with Custom Shop Logo Slot (Auto-loads logo.png or Click-to-Preview) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <input type="file" id="logoFileInput" accept="image/*" class="is-hidden" onchange="handleLogoUpload(event)" />
+        <div id="brandLogoSlot" class="brand-logo-slot" title="คลิกเพื่อลองใส่รูปโลโก้ร้าน (หรือวางไฟล์ logo.png ไว้โฟลเดอร์เดียวกับเว็บ)" onclick="document.getElementById('logoFileInput').click()">
+          <img id="shopLogoImg" src="logo.png" alt="thu19things logo"
+            onload="onShopLogoLoaded()"
+            onerror="onShopLogoFallback()" />
+          <div id="logoPlaceholderText" class="logo-placeholder-text is-hidden">
+            + โลโก้
+            <span>logo.png</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">thu19things</h1>
+            <button type="button" id="resetLogoBtn" class="logo-reset-pill is-hidden" onclick="resetCustomLogo()">รีเซ็ตโลโก้</button>
+          </div>
+          <p class="brand-sub">โฟโต้การ์ด · โปสการ์ด · สติกเกอร์ไดคัท · ID Photo — คำนวณราคาและแจ้งโอนในเว็บเดียว</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills" aria-label="เมนูหลัก">
+        <button type="button" id="navShopBtn" class="nav-btn active" onclick="switchTab('shop')">
+          <span>สั่งผลิตสินค้า</span>
+          <span id="headerCartBadge" class="cart-pill-count">0</span>
+        </button>
+        <button type="button" id="navTrackerBtn" class="nav-btn" onclick="switchTab('tracker')">
+          <span>เช็กสถานะ / แนบสลิป</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Unpaid Order Recovery Banner -->
+  <div id="recoveryBanner" class="recovery-banner is-hidden">
+    <div class="recovery-card">
+      <div>
+        <strong>มีรายการสั่งซื้อที่รอการชำระเงินค้างอยู่:</strong>
+        <span id="recoveryOrderText">-</span>
+      </div>
+      <button type="button" class="recovery-btn" onclick="openRecoveredOrder()">ไปหน้าโอนเงิน & แนบสลิป →</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- =======================================================================
+         VIEW 1: ORDERING STOREFRONT (2 Pastel Panels)
+         ======================================================================= -->
+    <section id="viewShop">
+      <div class="shop-grid">
+
+        <!-- LEFT PANEL: PASTEL PINK CATALOG -->
+        <div class="panel-pink">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">แคตตาล็อกสินค้า</h2>
+              <p class="panel-desc">เลือกประเภทผิวสัมผัส/งานเคลือบ ระบุชื่อลายและจำนวน แล้วกด "เพิ่มลงตะกร้า"</p>
+            </div>
+          </div>
+
+          <div class="filter-bar" id="categoryTabs">
+            <button type="button" class="filter-tab active" data-cat="all" onclick="setCategory('all')">ทั้งหมด (16)</button>
+            <button type="button" class="filter-tab" data-cat="photocard" onclick="setCategory('photocard')">โฟโต้การ์ด (7)</button>
+            <button type="button" class="filter-tab" data-cat="postcard" onclick="setCategory('postcard')">โปสการ์ด (2)</button>
+            <button type="button" class="filter-tab" data-cat="sticker" onclick="setCategory('sticker')">สติกเกอร์ (7)</button>
+          </div>
+
+          <input type="text" id="catalogSearchInput" class="search-input"
+            placeholder="ค้นหาขนาด เช่น 4×6, A4, 3 ซม., ID Photo..."
+            oninput="renderCatalog()" />
+
+          <div id="catalogGrid" class="catalog-grid"></div>
+        </div>
+
+        <!-- RIGHT PANEL: PASTEL SAGE/MINT CART & ORDER SUMMARY -->
+        <div class="panel-mint" id="rightSummaryPanel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">สรุปรายการ & สั่งซื้อ</h2>
+              <p class="panel-desc">ตรวจสอบรายการ กรอกข้อมูลจัดส่ง และลิงก์ Google Drive</p>
+            </div>
+            <button type="button" class="clear-cart-btn" onclick="clearCart()">ล้างตะกร้า</button>
+          </div>
+
+          <!-- Cart Items List -->
+          <div class="sub-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:13px;color:var(--mint-text);">รายการสินค้าในตะกร้า</strong>
+              <span style="font-size:11.5px;color:var(--text-muted);">ปรับจำนวน/หมายเหตุ/ลบรายการได้</span>
+            </div>
+            <div id="cartItemsContainer"></div>
+          </div>
+
+          <!-- Order ID & Expected Round -->
+          <div class="sub-box">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">เลขออเดอร์ (WXXXX-MMYY-NN)</label>
+                <input type="text" id="previewOrderIdInput" class="text-input locked-field" readonly value="WXXXX-1226-09" />
+              </div>
+              <div>
+                <label class="field-label">รอบส่งคาดการณ์ (วันนี้ +3 วัน)</label>
+                <input type="text" id="previewRoundInput" class="text-input locked-field" readonly value="09/12" />
+              </div>
+            </div>
+
+            <div class="info-callout" style="margin-bottom:0;background:var(--mint-soft);">
+              <p class="info-callout-title">แจ้งกติกา: เลข 4 ตัวท้ายของเบอร์มือถือจะใช้เป็นส่วนหนึ่งของรหัสออเดอร์ (WXXXX-MMYY-NN)</p>
+              <div class="code-breakdown-grid">
+                <div><strong>W</strong> = สั่งซื้อผ่านหน้าเว็บ (Web)</div>
+                <div><strong>XXXX</strong> = เลข 4 ตัวท้ายเบอร์มือถือ (กันคนอื่นเดารหัส)</div>
+                <div><strong>MMYY</strong> = เดือนและปีที่สั่งซื้อ (เช่น 1226 = ธ.ค. 2026)</div>
+                <div><strong>NN</strong> = ลำดับคิวออเดอร์ของเดือนนั้น</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Customer Info & Mandatory Google Drive -->
+          <div class="sub-box">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="custName">ชื่อ-นามสกุลผู้รับ *</label>
+                <input type="text" id="custName" class="text-input" placeholder="ชื่อ-นามสกุลผู้รับพัสดุ" />
+              </div>
+              <div>
+                <label class="field-label" for="custPhone">เบอร์มือถือ (10 หลัก) *</label>
+                <input type="tel" id="custPhone" class="text-input" maxlength="10" inputmode="numeric"
+                  placeholder="08XXXXXXXX" oninput="handlePhoneInput(this)" />
+                <div id="phoneCodeHint" style="font-size:11px;color:var(--mint-text);margin-top:3px;font-weight:600;">
+                  เลข 4 ตัวท้ายเบอร์มือถือจะเป็นรหัส XXXX ใน WXXXX-1226-09
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="custAddress">ที่อยู่จัดส่ง (พร้อมรหัสไปรษณีย์) *</label>
+              <textarea id="custAddress" class="textarea-box" rows="2"
+                placeholder="บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label" for="contactType">ช่องทางติดต่อสำรอง *</label>
+                <select id="contactType" class="select-box">
+                  <option value="X">X (Twitter)</option>
+                  <option value="LINE">LINE</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="contactHandle">ไอดี / ชื่อบัญชี X หรือ LINE *</label>
+                <input type="text" id="contactHandle" class="text-input" placeholder="เช่น @username หรือ LINE ID" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-label" for="driveLink">ลิงก์ไฟล์งาน Google Drive *</label>
+              <input type="url" id="driveLink" class="text-input" placeholder="https://drive.google.com/drive/folders/..." />
+              <div style="font-size:11.5px;color:var(--pink-text);margin-top:4px;line-height:1.45;">
+                • เปิดสิทธิ์แชร์ลิงก์เป็น <strong>Anyone with the link (ทุกคนที่มีลิงก์)</strong> และตั้งชื่อไฟล์/โฟลเดอร์ให้ตรงกับชื่อลายที่ระบุในตะกร้า
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="overallNote">หมายเหตุเพิ่มเติมถึงร้าน (ถ้ามี)</label>
+              <input type="text" id="overallNote" class="text-input" placeholder="เช่น ระบุรายละเอียดเพิ่มเติมเกี่ยวกับไฟล์งาน..." />
+            </div>
+          </div>
+
+          <!-- Store Rules & Conditions -->
+          <div class="policy-box">
+            <p class="policy-box-title">กติกา & เงื่อนไขการสั่งซื้อ</p>
+            <ol class="policy-list">
+              <li>
+                <strong>แจ้งโอน & ตรวจสลิป:</strong> แจ้งโอนและแนบสลิปภายใน <strong>24 ชม.</strong> หลังกดสั่งซื้อ (โอนช้าไม่มีค่าปรับ แต่หากเกิน 24 ชม. ระบบจะยกเลิกและลบออเดอร์อัตโนมัติ ลูกค้าต้องกดสั่งใหม่เท่านั้น) ตรวจสอบยอดภายใน <strong>24 ชม.</strong> หลังแจ้งโอน สามารถเข้ามาเช็กสถานะหรือทักทวงถามทางแชทร้านได้ตลอดหากไม่มีการอัปเดตนานเกินไป
+              </li>
+              <li>
+                <strong>เปลี่ยนใจ / สั่งเพิ่ม / ยกเลิก:</strong> หากยังไม่ได้โอนให้ปล่อยยกเลิกอัตโนมัติใน 24 ชม. แล้วกดสั่งใหม่ได้เลย หากโอนแล้วอยาก <strong>"สั่งเพิ่ม"</strong> ให้ทักแชททาง <strong>X</strong> หรือ <strong>LINE</strong> เท่านั้น (แก้ไขจากหลังบ้านได้อย่างเดียว) กรณียกเลิกหลังโอนแล้ว <strong>ไม่มีคืนเงินใด ๆ ทั้งสิ้น</strong> และร้านจะผลิตตามออเดอร์ปกติ
+              </li>
+              <li>
+                <strong>เปลี่ยนที่อยู่จัดส่ง:</strong> ต้องแจ้งทางแชท <strong>X</strong> หรือ <strong>LINE</strong> อย่างเดียวเท่านั้น มีค่าปรับ <strong>5 บาท/ครั้ง/ออเดอร์</strong> (หากทักแจ้งก่อนร้านออกเลขพัสดุจะไม่เสียค่าปรับเพิ่ม)
+              </li>
+              <li>
+                <strong>ความเป็นส่วนตัว (PDPA):</strong> ข้อมูลส่วนตัวและรูปก่อนแพ็กจะถูกลบออกจากระบบภายใน <strong>7 วัน</strong> หลังสถานะเปลี่ยนเป็น <strong>"จัดส่งเรียบร้อยแล้ว"</strong>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Totals -->
+          <div class="totals-box">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">ค่าส่ง EMS เริ่มต้น (ล็อก)</label>
+                <input type="text" class="text-input locked-field" readonly value="฿35" />
+              </div>
+              <div>
+                <label class="field-label">ส่วนลด (ล็อก)</label>
+                <input type="text" class="text-input locked-field" readonly value="฿0" />
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">
+              * ค่าส่ง EMS เริ่มต้น 35฿ (คิดค่าส่งเพิ่มเติมเฉพาะกรณีพัสดุน้ำหนักเกิน 1 กก. หรือพื้นที่ห่างไกลเท่านั้น)
+            </div>
+            <div class="total-row">
+              <span>ค่าสินค้า (<span id="totalQtyLabel">0</span> ชิ้น/ใบ/แผ่น/ดวง)</span>
+              <strong id="itemsSubtotalLabel">฿0</strong>
+            </div>
+            <div class="total-row">
+              <span>ค่าส่ง EMS</span>
+              <strong>฿35</strong>
+            </div>
+            <div class="total-row">
+              <span>ส่วนลด</span>
+              <strong>฿0</strong>
+            </div>
+            <div class="total-row grand">
+              <span>ยอดชำระทั้งหมด</span>
+              <span id="grandTotalLabel">฿35</span>
+            </div>
+          </div>
+
+          <!-- Read-Only Locked Order Summary -->
+          <div class="sub-box">
+            <div class="summary-copy-header">
+              <strong style="font-size:12.5px;color:var(--mint-text);">สรุปออเดอร์ (ล็อกแก้ไขไม่ได้ · คัดลอกได้)</strong>
+              <button type="button" class="copy-btn" onclick="copyLockedSummary()">คัดลอกข้อความสรุป</button>
+            </div>
+            <textarea id="lockedSummaryBox" class="locked-summary-textarea" readonly></textarea>
+          </div>
+
+          <button type="button" class="submit-order-btn" onclick="submitNewOrder()">
+            ยืนยันสั่งซื้อ (สร้างออเดอร์)
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW 2: CUSTOMER-ONLY ORDER STATUS, STEP 5 PRE-PACKING PHOTOS & SLIP
+         ======================================================================= -->
+    <section id="viewTracker" class="is-hidden">
+      <div class="tracker-wrap">
+
+        <div class="tracker-search-card">
+          <h2 class="panel-title" style="color:var(--pink-text);margin-bottom:4px;">เช็กสถานะออเดอร์, ดูรูปก่อนแพ็ก & แนบสลิป</h2>
+          <p class="panel-desc">รองรับทั้งออเดอร์หน้าเว็บ (<strong>WXXXX</strong>) และออเดอร์สั่งทางแชท (<strong>CXXXX</strong>) หรือกรอกรหัสเต็ม <strong>WXXXX-MMYY-NN / CXXXX-MMYY-NN</strong></p>
+
+          <div class="tracker-search-row">
+            <input type="text" id="trackerSearchInput" class="text-input" style="font-size:15px;font-weight:700;"
+              placeholder="กรอกรหัส เช่น C5678, W9305, W4829 หรือ W1234"
+              onkeydown="if(event.key==='Enter') searchOrderByCode()" />
+            <button type="button" class="submit-order-btn" style="width:auto;padding:10px 22px;font-size:14px;" onclick="searchOrderByCode()">
+              ค้นหาออเดอร์
+            </button>
+          </div>
+
+          <div style="font-size:12px;color:var(--mint-text);margin-top:8px;font-weight:600;">
+            พิมพ์เพียง <strong>WXXXX</strong> (สั่งเว็บ) หรือ <strong>CXXXX</strong> (สั่งแชท) เพื่อค้นหาได้เลย — หากมีเลขท้ายซ้ำ ระบบจะให้ยืนยันรหัสเต็มหรือชื่อ X / LINE ก่อนแสดงข้อมูล
+          </div>
+
+          <div class="tester-tip-box">
+            <strong>รหัสตัวอย่างสำหรับทดสอบในหน้าพรีวิว:</strong><br/>
+            • <code>C5678</code> หรือ <code>W9305</code> — ขั้น <strong>"5. จัดส่งเรียบร้อยแล้ว"</strong> (แสดงเลขพัสดุ EMS พร้อมปุ่มคัดลอก และ <strong>รูปสินค้าจริงก่อนแพ็กจัดส่ง</strong> อยู่ในขั้นที่ 5 นี้เท่านั้น)<br/>
+            • <code>W4829</code> — ขั้น <strong>"4. IN PROCESS"</strong> (กำลังผลิต · ยังไม่มีรูปก่อนแพ็ก)<br/>
+            • <code>W1234</code> — ทดสอบระบบป้องกันเลขท้ายซ้ำ (ยืนยันด้วย <code>W1234-1226-07</code> หรือ <code>@ploy_things</code> เพื่อดูขั้นที่ 1 รอชำระเงิน นับถอยหลัง 1 ชม. สุดท้ายของรอบ 24 ชม. พร้อมทดสอบแนบสลิป)
+          </div>
+        </div>
+
+        <!-- Duplicate Verification Box -->
+        <div id="trackerVerifyCard" class="verify-card is-hidden">
+          <h3 id="verifyHeading" class="verify-title">พบออเดอร์ที่ใช้เลขท้ายเบอร์ W1234 มากกว่า 1 รายการ</h3>
+          <p id="verifyDescription" class="verify-desc">
+            กรุณายืนยันรหัสเต็ม (<strong>WXXXX-MMYY-NN / CXXXX-MMYY-NN</strong>) หรือช่องทางติดต่อสำรอง (<strong>X / LINE</strong>) ที่กรอกไว้ตอนสั่งซื้อเพื่อเปิดดูข้อมูล
+          </p>
+          <div class="tracker-search-row" style="margin-top:0;">
+            <input type="text" id="verifySecretInput" class="text-input" style="font-size:14px;font-weight:700;"
+              placeholder="กรอกรหัสเต็ม W1234-1226-07 หรือชื่อ X / LINE เช่น @ploy_things"
+              onkeydown="if(event.key==='Enter') verifyDuplicateOrder()" />
+            <button type="button" class="submit-order-btn" style="width:auto;padding:10px 20px;font-size:13.5px;background:var(--pink-accent-dark);" onclick="verifyDuplicateOrder()">
+              ยืนยันเปิดดูออเดอร์
+            </button>
+          </div>
+          <div id="verifyErrorMsg" class="is-hidden" style="margin-top:8px;font-size:12.5px;font-weight:700;color:var(--danger-text);">
+            ข้อมูลยืนยันไม่ตรงกับออเดอร์ในกลุ่มรหัสนี้ กรุณาตรวจสอบรหัสเต็มหรือชื่อ X / LINE อีกครั้งค่ะ
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="trackerEmptyState" class="tracker-search-card" style="text-align:center;color:var(--text-muted);font-size:13.5px;">
+          กรุณากรอกรหัส <strong>WXXXX</strong> (สั่งเว็บ) หรือ <strong>CXXXX</strong> (สั่งแชท) ด้านบนเพื่อตรวจสอบสถานะและแนบสลิปค่ะ
+        </div>
+
+        <!-- Single Verified Order Status Card (No Full Address Exposed) -->
+        <div id="trackerResultCard" class="tracker-result-card is-hidden">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--mint-border);">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:12px;color:var(--text-muted);">เลขออเดอร์ของคุณ</span>
+                <span id="trkChannelBadge" class="channel-pill">สั่งผ่านหน้าเว็บ (W)</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+                <strong id="trkOrderCode" style="font-size:21px;color:var(--pink-text);">-</strong>
+                <button type="button" class="clear-cart-btn" onclick="copyText(document.getElementById('trkOrderCode').textContent, 'คัดลอกเลขออเดอร์แล้วค่ะ')">
+                  คัดลอกเลข
+                </button>
+              </div>
+            </div>
+            <span id="trkStatusBadge" class="status-badge badge-wait">รอการชำระเงิน</span>
+          </div>
+
+          <!-- 24h Payment Window Countdown Alert Box (Shown in Step 1) -->
+          <div id="trkDeadlineAlertBox" class="urgent-deadline-box is-hidden">
+            <div style="font-size:14px;font-weight:800;line-height:1.45;">
+              ⚠️ แจ้งเตือนกำหนดชำระเงิน (24 ชม.): เหลือเวลาอีกไม่เกิน 1 ชม. ก่อนระบบจะยกเลิกและลบออเดอร์อัตโนมัติ (ต้องกดสั่งใหม่เท่านั้น · โอนช้าไม่มีค่าปรับ)
+            </div>
+            <div class="countdown-pill">
+              <span>เหลือเวลาแจ้งโอนอีก:</span>
+              <span id="trkCountdownText" style="font-family:monospace;font-size:14px;">00:59:59</span>
+            </div>
+          </div>
+
+          <!-- Locked Summary Box -->
+          <div class="sub-box" style="background:var(--mint-bg);">
+            <div class="summary-copy-header">
+              <strong style="font-size:12.5px;color:var(--mint-text);">สรุปรายการ & ยอดชำระ (ล็อกแก้ไขไม่ได้)</strong>
+              <button type="button" class="copy-btn" onclick="copyText(document.getElementById('trkLockedSummary').value, 'คัดลอกสรุปออเดอร์แล้วค่ะ')">
+                คัดลอกข้อความสรุป
+              </button>
+            </div>
+            <textarea id="trkLockedSummary" class="locked-summary-textarea" readonly></textarea>
+          </div>
+
+          <!-- PromptPay & Slip Upload Box (Shown when status is รอการชำระเงิน) -->
+          <div id="trkPaymentSection" class="payment-box is-hidden">
+            <strong style="display:block;font-size:14px;color:var(--pink-text);margin-bottom:10px;">
+              ช่องทางการชำระเงิน (PromptPay) & แนบสลิปโอนเงิน
+            </strong>
+            <div class="qr-flex">
+              <div style="background:#FFFFFF;border:1px solid var(--pink-border);border-radius:14px;padding:10px;text-align:center;">
+                <svg width="116" height="116" viewBox="0 0 116 116" fill="none" aria-label="PromptPay QR">
+                  <rect width="116" height="116" rx="8" fill="#FFFFFF"/>
+                  <rect x="10" y="10" width="28" height="28" rx="4" stroke="#43323B" stroke-width="5"/>
+                  <rect x="18" y="18" width="12" height="12" fill="#43323B"/>
+                  <rect x="78" y="10" width="28" height="28" rx="4" stroke="#43323B" stroke-width="5"/>
+                  <rect x="86" y="18" width="12" height="12" fill="#43323B"/>
+                  <rect x="10" y="78" width="28" height="28" rx="4" stroke="#43323B" stroke-width="5"/>
+                  <rect x="18" y="86" width="12" height="12" fill="#43323B"/>
+                  <rect x="48" y="14" width="8" height="8" fill="#43323B"/>
+                  <rect x="60" y="22" width="8" height="14" fill="#43323B"/>
+                  <rect x="46" y="46" width="24" height="24" rx="5" fill="#EA88A8"/>
+                  <text x="58" y="61" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="bold">PP</text>
+                  <rect x="14" y="48" width="14" height="8" fill="#43323B"/>
+                  <rect x="82" y="50" width="18" height="8" fill="#43323B"/>
+                  <rect x="48" y="82" width="12" height="12" fill="#43323B"/>
+                  <rect x="68" y="78" width="10" height="22" fill="#43323B"/>
+                  <rect x="86" y="86" width="16" height="16" fill="#43323B"/>
+                </svg>
+                <div style="font-size:10.5px;font-weight:700;color:var(--pink-text);margin-top:4px;">สแกนพร้อมเพย์</div>
+              </div>
+
+              <div style="font-size:13px;line-height:1.65;">
+                <div>ชื่อบัญชี : <strong id="trkPromptpayName">-</strong></div>
+                <div>พร้อมเพย์ : <strong id="trkPromptpayId" style="font-size:15px;color:var(--pink-text);">-</strong>
+                  <button type="button" class="clear-cart-btn" style="margin-left:6px;" onclick="copyPromptpayNumber()">คัดลอกเบอร์</button>
+                </div>
+                <div>ยอดโอนสุทธิ : <strong id="trkPayAmount" style="font-size:16px;color:var(--mint-text);">฿0</strong></div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                  • ตรวจสลิปภายใน 24 ชม. หลังแจ้งโอน (โอนช้าไม่มีค่าปรับ · หากโอนแล้วอยากสั่งเพิ่มทักแชท X / LINE เท่านั้น · ยกเลิกหลังโอนไม่มีคืนเงิน)
+                </div>
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--pink-border);padding-top:12px;">
+              <label class="field-label" for="slipFileInput">อัปโหลดรูปภาพสลิปโอนเงิน *</label>
+              <input type="file" id="slipFileInput" accept="image/*" class="text-input" onchange="handleSlipFileChange(event)" />
+              <div id="slipPreviewBox" class="is-hidden" style="margin-top:10px;">
+                <img id="slipPreviewImg" class="slip-preview-img" alt="ตัวอย่างสลิปโอนเงิน" />
+                <button type="button" class="submit-order-btn" style="margin-top:10px;max-width:280px;" onclick="confirmSlipUpload()">
+                  ยืนยันส่งสลิปโอนเงิน
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Uploaded Slip Confirmation Box -->
+          <div id="trkSlipSavedBox" class="sub-box is-hidden" style="background:var(--mint-soft);">
+            <strong style="font-size:13px;color:var(--mint-text);">✓ แนบสลิปเรียบร้อยแล้ว</strong>
+            <span id="trkSlipSavedTime" style="font-size:12px;color:var(--text-muted);margin-left:8px;">-</span>
+            <img id="trkSlipSavedImg" class="slip-preview-img" alt="สลิปที่บันทึกแล้ว" />
+          </div>
+
+          <!-- 5-Step Status Timeline (Pre-Packing Photos & EMS appear ONLY inside Step 5) -->
+          <div style="margin-top:14px;">
+            <strong style="font-size:13px;color:var(--text-main);">ขั้นตอนการทำงานของออเดอร์ (5 ขั้นตอน)</strong>
+            <div id="trkTimelineList" class="timeline-list"></div>
+          </div>
+
+          <!-- Store Note Box -->
+          <div id="trkAdminNoteBox" class="pdpa-callout is-hidden">
+            <strong>ข้อความแจ้งจากร้าน:</strong> <span id="trkAdminNoteText">-</span>
+          </div>
+
+          <!-- Privacy-Safe Metadata (NO Full Street Address) -->
+          <div style="padding-top:12px;border-top:1px solid var(--mint-border);font-size:12.5px;color:var(--text-muted);line-height:1.8;">
+            <div>ผู้สั่งซื้อ : <strong id="trkCustName" style="color:var(--text-main);">-</strong></div>
+            <div>ช่องทางสั่งซื้อ : <strong id="trkOrderChannelText" style="color:var(--text-main);">-</strong></div>
+            <div>รอบส่งคาดการณ์ : <strong id="trkEstRound" style="color:var(--text-main);">-</strong></div>
+            <div>สถานะการชำระเงิน : <strong id="trkPayStatus" style="color:var(--mint-text);">-</strong></div>
+            <div id="trkDriveRow">ไฟล์งานที่แนบ : <a id="trkDriveLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--pink-text);font-weight:700;">เปิดลิงก์ Google Drive ของออเดอร์นี้</a></div>
+            <div id="trkOverallNoteRow" class="is-hidden">หมายเหตุออเดอร์ : <strong id="trkOverallNote" style="color:var(--text-main);">-</strong></div>
+          </div>
+
+          <!-- Store Policy Reminder inside Status View -->
+          <div class="policy-box" style="margin-top:14px;margin-bottom:0;">
+            <p class="policy-box-title">หมายเหตุสำคัญสำหรับออเดอร์นี้</p>
+            <ul class="policy-list">
+              <li>ตรวจสอบยอดชำระเงินภายใน <strong>24 ชม.</strong> หลังแจ้งโอน สามารถเข้ามาเช็กสถานะหรือทักทวงถามทางแชทร้านได้ตลอดหากไม่มีการอัปเดตนานเกินไป</li>
+              <li>หากโอนแล้วต้องการ <strong>สั่งเพิ่ม</strong> หรือ <strong>เปลี่ยนที่อยู่จัดส่ง</strong> (ค่าปรับเปลี่ยนที่อยู่ 5 บาท/ครั้ง/ออเดอร์ หากแจ้งก่อนออกเลขพัสดุไม่เสียค่าปรับเพิ่ม) กรุณาทักแชท <strong>X</strong> หรือ <strong>LINE</strong> เท่านั้น</li>
+              <li>ข้อมูลส่วนตัวและรูปก่อนแพ็กจะถูกลบออกจากระบบโดยอัตโนมัติภายใน <strong>7 วัน</strong> หลังสถานะเปลี่ยนเป็น <strong>"จัดส่งเรียบร้อยแล้ว"</strong></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Order Created Confirmation Modal -->
+  <div id="orderConfirmModal" class="lightbox-backdrop is-hidden" onclick="if(event.target===this) closeOrderConfirmModal()">
+    <div class="confirm-modal-box">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:38px;height:38px;border-radius:12px;background:var(--mint-soft);color:var(--mint-text);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;">✓</div>
+        <div>
+          <h3 style="margin:0;font-size:17px;color:var(--mint-text);">สร้างออเดอร์เรียบร้อยแล้วค่ะ</h3>
+          <div style="font-size:12px;color:var(--text-muted);">กรุณาบันทึกรหัสออเดอร์และชำระเงินภายใน 24 ชม.</div>
+        </div>
+      </div>
+
+      <div style="background:var(--pink-bg);border:1px solid var(--pink-border);border-radius:14px;padding:12px 14px;margin-bottom:12px;">
+        <div style="font-size:11.5px;color:var(--text-muted);">เลขออเดอร์ของคุณ (ใช้ค้นหาแบบสั้น <strong id="modalShortCode">WXXXX</strong> ได้)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;">
+          <strong id="modalFullOrderCode" style="font-size:20px;color:var(--pink-text);">-</strong>
+          <button type="button" class="copy-btn" style="background:var(--pink-accent);" onclick="copyText(document.getElementById('modalFullOrderCode').textContent, 'คัดลอกเลขออเดอร์แล้วค่ะ')">
+            คัดลอกรหัส
+          </button>
+        </div>
+        <div style="margin-top:8px;font-size:13px;">
+          ยอดชำระทั้งหมด : <strong id="modalGrandTotal" style="color:var(--mint-text);font-size:15px;">฿0</strong>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-main);line-height:1.6;margin-bottom:14px;">
+        • โอนพร้อมเพย์และแนบสลิปได้ภายใน <strong>24 ชม.</strong> (โอนช้าไม่มีค่าปรับ หากเกิน 24 ชม. ระบบจะยกเลิกอัตโนมัติ)<br/>
+        • ร้านตรวจสอบสลิปภายใน 24 ชม. หลังแจ้งโอนค่ะ
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="submit-order-btn" style="flex:1;" onclick="goToCreatedOrderSlip()">
+          ไปหน้าโอนเงิน & แนบสลิปทันที →
+        </button>
+        <button type="button" class="clear-cart-btn" style="padding:11px 16px;" onclick="closeOrderConfirmModal()">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Lightbox Modal when clicking a Step 5 photo -->
+  <div id="photoLightbox" class="lightbox-backdrop is-hidden" onclick="if(event.target===this) closePhotoLightbox()">
+    <div class="lightbox-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <div>
+          <strong id="lightboxTitle" style="font-size:15px;color:var(--mint-text);">📸 รูปสินค้าจริงก่อนแพ็กจัดส่ง</strong>
+          <div id="lightboxTime" style="font-size:12px;color:var(--text-muted);">-</div>
+        </div>
+        <button type="button" class="clear-cart-btn" style="font-size:13px;padding:6px 14px;" onclick="closePhotoLightbox()">ปิดรูปขยาย ✕</button>
+      </div>
+      <div id="lightboxVisualSlot" style="border-radius:14px;overflow:hidden;border:1px solid var(--pink-border);"></div>
+      <div id="lightboxCaption" style="margin-top:10px;font-size:13px;color:var(--text-main);font-weight:600;"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Quick Summary Bar -->
+  <div id="mobileBottomBar" class="mobile-bar show-on-shop">
+    <div>
+      <div style="font-size:11.5px;color:var(--text-muted);">
+        <strong id="mobItemCount" style="color:var(--pink-text);">0 รายการ</strong> · รวม <span id="mobTotalQty">0</span> ชิ้น/ใบ/แผ่น/ดวง
+      </div>
+      <div style="font-size:15px;font-weight:800;color:var(--mint-text);">
+        ยอดสุทธิ: <span id="mobGrandTotal">฿35</span>
+      </div>
+    </div>
+    <button type="button" class="submit-order-btn" style="width:auto;padding:10px 16px;font-size:13px;"
+      onclick="document.getElementById('rightSummaryPanel').scrollIntoView({behavior:'smooth'})">
+      ไปที่สรุป & สั่งซื้อ ↓
+    </button>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toastBox" class="toast is-hidden"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // Production Configuration (Paste Google Apps Script Web App URL when ready)
+      // =========================================================================
+      const CONFIG = {
+        APPS_SCRIPT_URL: '', // วางลิงก์ Web App URL จาก Google Apps Script เพื่อเชื่อมฐานข้อมูล thu19things-DB
+        PROMPTPAY_ID: '08X-XXX-XXXX',
+        PROMPTPAY_NAME: 'พิชญา เฝ้าหนองดู่'
+      };
+
+      // =========================================================================
+      // Constants & Helpers
+      // =========================================================================
+      const SHIPPING_FEE = 35;
+      const DISCOUNT_FEE = 0;
+      const STORAGE_ORDERS_KEY = 'thu19things_orders_v9';
+      const STORAGE_UNPAID_KEY = 'thu19things_unpaid_v9';
+      const STORAGE_LOGO_KEY = 'thu19things_custom_logo_v1';
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatBaht(num) {
+        const val = Number(num) || 0;
+        const formatted = Number.isInteger(val)
+          ? val.toLocaleString('en-US')
+          : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return '฿' + formatted;
+      }
+
+      function formatNumberPlain(num) {
+        const val = Number(num) || 0;
+        return Number.isInteger(val)
+          ? val.toLocaleString('en-US')
+          : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getCurrentMMYY() {
+        const d = new Date();
+        return pad2(d.getMonth() + 1) + String(d.getFullYear()).slice(-2);
+      }
+
+      function getEstimatedRoundStr() {
+        const d = new Date();
+        d.setDate(d.getDate() + 3);
+        return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1);
+      }
+
+      function normalizeHandle(str) {
+        return String(str || '').trim().toLowerCase().replace(/^@+/, '');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.remove('is-hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('is-hidden');
+        }, 3200);
+      }
+
+      window.copyText = function (text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'คัดลอกข้อความเรียบร้อยแล้วค่ะ');
+        } catch (e) {
+          showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างเพื่อคัดลอกค่ะ');
+        }
+      };
+
+      window.copyPromptpayNumber = function () {
+        const cleanNum = String(CONFIG.PROMPTPAY_ID || '').replace(/-/g, '');
+        copyText(cleanNum, 'คัดลอกเบอร์พร้อมเพย์แล้วค่ะ');
+      };
+
+      // =========================================================================
+      // Custom Shop Logo Slot (Auto-loads logo.png or Click-to-Preview Upload)
+      // =========================================================================
+      function initShopLogo() {
+        const img = document.getElementById('shopLogoImg');
+        try {
+          const savedDataUrl = localStorage.getItem(STORAGE_LOGO_KEY);
+          if (savedDataUrl) {
+            img.src = savedDataUrl;
+            document.getElementById('resetLogoBtn').classList.remove('is-hidden');
+            return;
+          }
+        } catch (e) {}
+        img.src = 'logo.png';
+      }
+
+      window.onShopLogoLoaded = function () {
+        const slot = document.getElementById('brandLogoSlot');
+        const img = document.getElementById('shopLogoImg');
+        const ph = document.getElementById('logoPlaceholderText');
+        slot.classList.add('has-image');
+        img.classList.remove('is-hidden');
+        ph.classList.add('is-hidden');
+      };
+
+      window.onShopLogoFallback = function () {
+        const slot = document.getElementById('brandLogoSlot');
+        const img = document.getElementById('shopLogoImg');
+        const ph = document.getElementById('logoPlaceholderText');
+        slot.classList.remove('has-image');
+        img.classList.add('is-hidden');
+        ph.classList.remove('is-hidden');
+      };
+
+      window.handleLogoUpload = function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const dataUrl = ev.target.result;
+          const img = document.getElementById('shopLogoImg');
+          img.src = dataUrl;
+          try {
+            localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
+          } catch (err) {}
+          document.getElementById('resetLogoBtn').classList.remove('is-hidden');
+          showToast('อัปเดตรูปโลโก้พรีวิวเรียบร้อยแล้วค่ะ (เวลาอัปขึ้น Netlify วางไฟล์ชื่อ logo.png ไว้โฟลเดอร์เดียวกันได้เลย)');
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.resetCustomLogo = function () {
+        try {
+          localStorage.removeItem(STORAGE_LOGO_KEY);
+        } catch (e) {}
+        document.getElementById('resetLogoBtn').classList.add('is-hidden');
+        document.getElementById('logoFileInput').value = '';
+        document.getElementById('shopLogoImg').src = 'logo.png';
+        showToast('รีเซ็ตช่องโลโก้กลับเป็นค่าเริ่มต้น (logo.png) แล้วค่ะ');
+      };
+
+      // =========================================================================
+      // Optional Google Apps Script Sync Helper (Active when CONFIG.APPS_SCRIPT_URL is set)
+      // =========================================================================
+      async function syncToAppsScript(action, payload) {
+        if (!CONFIG.APPS_SCRIPT_URL) return null;
+        try {
+          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action, payload })
+          });
+          return await res.json();
+        } catch (err) {
+          return null;
+        }
+      }
+
+      // =========================================================================
+      // Crisp Inline SVG Product Thumbnails & Pre-Packing Visuals
+      // =========================================================================
+      function renderProductThumbSVG(prod) {
+        const cat = prod.category || 'photocard';
+        if (cat === 'postcard') {
+          return `
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="4" y="7" width="28" height="22" rx="4" fill="#FFFFFF" stroke="#EA88A8" stroke-width="2"/>
+              <circle cx="12" cy="14" r="2.5" fill="#F3A7C1"/>
+              <path d="M6 25L14 18L20 23L25 19L30 25H6Z" fill="#CBE8D7"/>
+            </svg>`;
+        }
+        if (cat === 'sticker') {
+          return `
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <circle cx="18" cy="18" r="13" fill="#FFFFFF" stroke="#659B7D" stroke-width="2" stroke-dasharray="3 2"/>
+              <path d="M18 10L20.3 14.8L25.6 15.5L21.8 19.2L22.7 24.5L18 22L13.3 24.5L14.2 19.2L10.4 15.5L15.7 14.8L18 10Z" fill="#F3A7C1"/>
+            </svg>`;
+        }
+        return `
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="8" y="4" width="20" height="28" rx="4" fill="#FFFFFF" stroke="#EA88A8" stroke-width="2"/>
+            <rect x="11" y="8" width="14" height="16" rx="2" fill="#EAF6EF"/>
+            <circle cx="18" cy="15" r="3" fill="#EA88A8"/>
+            <line x1="12" y1="28" x2="24" y2="28" stroke="#EA88A8" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      function buildPackingPhotoSVG(photoType, orderCode) {
+        if (photoType === 'print-qc') {
+          return `
+            <svg viewBox="0 0 560 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพถ่ายงานพิมพ์ก่อนแพ็ก">
+              <rect width="560" height="320" fill="#FDF3F7"/>
+              <circle cx="500" cy="48" r="70" fill="#EAF6EF" opacity="0.75"/>
+              <circle cx="54" cy="285" r="85" fill="#FCE4EE" opacity="0.85"/>
+              <rect x="34" y="28" width="492" height="264" rx="18" fill="#FFFFFF" stroke="#F3D1DF" stroke-width="2"/>
+              <g transform="rotate(-5 170 155)">
+                <rect x="92" y="64" width="140" height="196" rx="14" fill="#FFF7FA" stroke="#EA88A8" stroke-width="2.5"/>
+                <rect x="106" y="80" width="112" height="140" rx="8" fill="#FCE7F0"/>
+                <circle cx="162" cy="142" r="24" fill="#EA88A8" opacity="0.85"/>
+                <text x="162" y="242" text-anchor="middle" fill="#B84B72" font-size="11" font-weight="bold">GLITTER FINISH</text>
+              </g>
+              <g transform="rotate(4 255 162)">
+                <rect x="186" y="68" width="140" height="196" rx="14" fill="#F4FBF7" stroke="#659B7D" stroke-width="2.5"/>
+                <rect x="200" y="84" width="112" height="140" rx="8" fill="#DFF2E7"/>
+                <path d="M256 122L264 139L283 142L269 155L273 174L256 165L239 174L243 155L229 142L248 139L256 122Z" fill="#659B7D"/>
+                <text x="256" y="246" text-anchor="middle" fill="#3B6950" font-size="11" font-weight="bold">QC PASSED</text>
+              </g>
+              <rect x="352" y="82" width="146" height="156" rx="14" fill="#FFF8EB" stroke="#F5DCAB" stroke-width="2"/>
+              <text x="425" y="114" text-anchor="middle" fill="#8B5716" font-size="12" font-weight="bold">thu19things QC</text>
+              <line x1="370" y1="126" x2="480" y2="126" stroke="#F5DCAB" stroke-width="1.5"/>
+              <text x="425" y="152" text-anchor="middle" fill="#43323B" font-size="13" font-weight="bold">${esc(orderCode)}</text>
+              <text x="425" y="176" text-anchor="middle" fill="#3B6950" font-size="11" font-weight="bold">✓ ตรวจนับจำนวนครบถ้วน</text>
+              <text x="425" y="196" text-anchor="middle" fill="#3B6950" font-size="11" font-weight="bold">✓ เคลือบและตัดขอบเรียบร้อย</text>
+              <rect x="378" y="208" width="94" height="20" rx="10" fill="#659B7D"/>
+              <text x="425" y="222" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold">จัดส่งเรียบร้อย</text>
+            </svg>`;
+        }
+
+        return `
+          <svg viewBox="0 0 560 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพถ่ายซองพัสดุก่อนจัดส่ง">
+            <rect width="560" height="320" fill="#F4FBF7"/>
+            <circle cx="70" cy="55" r="76" fill="#FCE4EE" opacity="0.8"/>
+            <circle cx="505" cy="272" r="82" fill="#DFF2E7" opacity="0.9"/>
+            <rect x="30" y="24" width="500" height="272" rx="18" fill="#FFFFFF" stroke="#CBE8D7" stroke-width="2"/>
+            <rect x="64" y="64" width="224" height="192" rx="14" fill="#FFF7FA" stroke="#EA88A8" stroke-width="2.5"/>
+            <path d="M66 78L176 146L286 78" stroke="#EA88A8" stroke-width="2" fill="#FDF0F5"/>
+            <rect x="112" y="168" width="128" height="58" rx="8" fill="#FFFFFF" stroke="#F3D1DF" stroke-width="1.5"/>
+            <text x="176" y="191" text-anchor="middle" fill="#B84B72" font-size="11" font-weight="bold">ORDER: ${esc(orderCode)}</text>
+            <text x="176" y="210" text-anchor="middle" fill="#3B6950" font-size="10.5" font-weight="bold">EMS · ดามจั่วปังกันยับ</text>
+            <rect x="314" y="60" width="182" height="122" rx="12" fill="#EAF6EF" stroke="#659B7D" stroke-width="2"/>
+            <rect x="330" y="76" width="66" height="90" rx="8" fill="#FFFFFF" stroke="#EA88A8" stroke-width="2"/>
+            <circle cx="363" cy="115" r="14" fill="#F3A7C1"/>
+            <rect x="408" y="76" width="72" height="90" rx="8" fill="#FFFFFF" stroke="#659B7D" stroke-width="2"/>
+            <text x="444" y="116" text-anchor="middle" fill="#3B6950" font-size="10" font-weight="bold">PACKED OK</text>
+            <text x="444" y="132" text-anchor="middle" fill="#B84B72" font-size="9.5" font-weight="bold">READY FOR EMS</text>
+            <rect x="314" y="196" width="182" height="60" rx="12" fill="#FFF8EB" stroke="#F5DCAB" stroke-width="2"/>
+            <text x="405" y="221" text-anchor="middle" fill="#8B5716" font-size="11.5" font-weight="bold">Thank you for supporting</text>
+            <text x="405" y="241" text-anchor="middle" fill="#B84B72" font-size="12.5" font-weight="bold">thu19things ♥</text>
+          </svg>`;
+      }
+
+      // =========================================================================
+      // Finish Generators & 16 Consolidated Catalog Products
+      // =========================================================================
+      function buildCoatedFinishes(coatedPrice) {
+        return [
+          { label: 'เคลือบกลิตเตอร์', price: coatedPrice },
+          { label: 'เคลือบรุ้ง', price: coatedPrice },
+          { label: 'เคลือบหัวใจตรง', price: coatedPrice },
+          { label: 'เคลือบหัวใจซ้อน', price: coatedPrice },
+          { label: 'เคลือบดาวเล็ก', price: coatedPrice },
+          { label: 'เคลือบดาวใหญ่', price: coatedPrice },
+          { label: 'เคลือบซากุระ', price: coatedPrice }
+        ];
+      }
+
+      const CATALOG = [
+        // --- โฟโต้การ์ด (7 การ์ด) ---
+        {
+          id: 'card-55x85-1d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 5.5×8.5 ซม. พิมพ์ 1 ด้าน',
+          unit: 'ใบ',
+          minQty: 10,
+          priceHint: 'ไม่เคลือบ/เงา ฿2.50 · เคลือบ ฿5 / ใบ',
+          finishes: [
+            { label: 'ไม่เคลือบ/เงา', price: 2.5 },
+            { label: 'เคลือบ', price: 5 }
+          ]
+        },
+        {
+          id: 'card-55x85-2d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 5.5×8.5 ซม. พิมพ์ 2 ด้าน',
+          unit: 'ใบ',
+          minQty: 10,
+          priceHint: 'ไม่เคลือบ/เงา ฿4 · เคลือบ ฿7 / ใบ',
+          finishes: [
+            { label: 'ไม่เคลือบ/เงา', price: 4 },
+            { label: 'เคลือบ', price: 7 }
+          ]
+        },
+        {
+          id: 'card-25x35-1d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 2.5×3.5 นิ้ว พิมพ์ 1 ด้าน',
+          unit: 'ใบ',
+          minQty: 9,
+          priceHint: 'ไม่เคลือบ/เงา ฿3 · เคลือบ ฿6 / ใบ',
+          finishes: [
+            { label: 'ไม่เคลือบ/เงา', price: 3 },
+            { label: 'เคลือบ', price: 6 }
+          ]
+        },
+        {
+          id: 'card-25x35-2d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 2.5×3.5 นิ้ว พิมพ์ 2 ด้าน',
+          unit: 'ใบ',
+          minQty: 9,
+          priceHint: 'ไม่เคลือบ/เงา ฿5 · เคลือบ ฿9 / ใบ',
+          finishes: [
+            { label: 'ไม่เคลือบ/เงา', price: 5 },
+            { label: 'เคลือบ', price: 9 }
+          ]
+        },
+        {
+          id: 'card-2x3-1d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 2×3 นิ้ว พิมพ์ 1 ด้าน',
+          unit: 'ใบ',
+          minQty: 14,
+          priceHint: 'ไม่เคลือบ ฿2 · เคลือบ ฿4 / ใบ',
+          finishes: [
+            { label: 'กึ่งมันกึ่งด้าน 260 แกรม', price: 2 },
+            { label: 'มันเงา 260 แกรม', price: 2 },
+            { label: 'เคลือบ', price: 4 }
+          ]
+        },
+        {
+          id: 'card-2x6-1d',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'โฟโต้การ์ด 2×6 นิ้ว พิมพ์ 1 ด้าน',
+          unit: 'ใบ',
+          minQty: 6,
+          priceHint: 'ไม่เคลือบ ฿4 · เคลือบ ฿6 / ใบ',
+          finishes: [
+            { label: 'กึ่งมันกึ่งด้าน 260 แกรม', price: 4 },
+            { label: 'มันเงา 260 แกรม', price: 4 },
+            { label: 'เคลือบ', price: 6 }
+          ]
+        },
+        {
+          id: 'id-photo-15',
+          category: 'photocard',
+          catLabel: 'โฟโต้การ์ด',
+          name: 'ID Photo ขนาด 1.5 นิ้ว (3×4 ซม.)',
+          unit: 'ชิ้น',
+          minQty: 40,
+          priceHint: 'มาตรฐาน ฿0.80 / ชิ้น',
+          finishes: [
+            { label: 'มาตรฐาน', price: 0.8 }
+          ]
+        },
+
+        // --- โปสการ์ด (2 การ์ด · ขั้นต่ำ 5 ใบ หรือเหลือขั้นต่ำ 1 ใบเมื่อสั่งรวมกับสินค้าอื่น) ---
+        {
+          id: 'pc-4x6-1d',
+          category: 'postcard',
+          catLabel: 'โปสการ์ด',
+          name: 'โปสการ์ด 4×6 นิ้ว พิมพ์ 1 ด้าน',
+          unit: 'ใบ',
+          minQty: 5,
+          isCombinedEligible: true,
+          priceHint: 'ไม่เคลือบ ฿5 · เคลือบ ฿7 / ใบ',
+          finishes: [
+            { label: 'กึ่งมันกึ่งด้าน 260 แกรม', price: 5 },
+            { label: 'มันเงา 230 แกรม', price: 5 },
+            ...buildCoatedFinishes(7)
+          ]
+        },
+        {
+          id: 'pc-4x6-2d',
+          category: 'postcard',
+          catLabel: 'โปสการ์ด',
+          name: 'โปสการ์ด 4×6 นิ้ว พิมพ์ 2 ด้าน',
+          unit: 'ใบ',
+          minQty: 5,
+          isCombinedEligible: true,
+          priceHint: 'ไม่เคลือบ ฿8 · เคลือบ ฿10 / ใบ',
+          finishes: [
+            { label: 'มันเงา 240 แกรม', price: 8 },
+            ...buildCoatedFinishes(10)
+          ]
+        },
+
+        // --- สติกเกอร์ (7 การ์ด) ---
+        {
+          id: 'stk-50-a4',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 50% ขนาด A4',
+          unit: 'แผ่น',
+          minQty: 1,
+          noMinimum: true,
+          isTotalSheetOnly: true,
+          priceHint: 'PP ฿30 · เคลือบ ฿45 / แผ่น',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 30 },
+            { label: 'วัสดุ PP ด้าน', price: 30 },
+            { label: 'เคลือบ', price: 45 }
+          ]
+        },
+        {
+          id: 'stk-50-a6',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 50% ขนาด A6',
+          unit: 'แผ่น',
+          minQty: 2,
+          priceHint: 'PP ฿12 · เคลือบ ฿19 / แผ่น',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 12 },
+            { label: 'วัสดุ PP ด้าน', price: 12 },
+            { label: 'เคลือบ', price: 19 }
+          ]
+        },
+        {
+          id: 'stk-50-a7',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 50% ขนาด A7',
+          unit: 'แผ่น',
+          minQty: 4,
+          priceHint: 'PP ฿8 · เคลือบ ฿13 / แผ่น',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 8 },
+            { label: 'วัสดุ PP ด้าน', price: 8 },
+            { label: 'เคลือบ', price: 13 }
+          ]
+        },
+        {
+          id: 'stk-100-3cm',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 100% ขนาด 3 ซม.',
+          unit: 'ดวง',
+          minQty: 50,
+          priceHint: 'PP ฿1 · เคลือบ ฿1.50 / ดวง',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 1 },
+            { label: 'วัสดุ PP ด้าน', price: 1 },
+            { label: 'เคลือบ', price: 1.5 }
+          ]
+        },
+        {
+          id: 'stk-100-4cm',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 100% ขนาด 4 ซม.',
+          unit: 'ดวง',
+          minQty: 30,
+          priceHint: 'PP ฿1.50 · เคลือบ ฿2.50 / ดวง',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 1.5 },
+            { label: 'วัสดุ PP ด้าน', price: 1.5 },
+            { label: 'เคลือบ', price: 2.5 }
+          ]
+        },
+        {
+          id: 'stk-100-5cm',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 100% ขนาด 5 ซม.',
+          unit: 'ดวง',
+          minQty: 15,
+          priceHint: 'PP ฿2.50 · เคลือบ ฿4 / ดวง',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 2.5 },
+            { label: 'วัสดุ PP ด้าน', price: 2.5 },
+            { label: 'เคลือบ', price: 4 }
+          ]
+        },
+        {
+          id: 'stk-100-6cm',
+          category: 'sticker',
+          catLabel: 'สติกเกอร์',
+          name: 'สติกเกอร์ไดคัท 100% ขนาด 6 ซม.',
+          unit: 'ดวง',
+          minQty: 10,
+          priceHint: 'PP ฿4 · เคลือบ ฿6 / ดวง',
+          finishes: [
+            { label: 'วัสดุ PP เงา', price: 4 },
+            { label: 'วัสดุ PP ด้าน', price: 4 },
+            { label: 'เคลือบ', price: 6 }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // Pre-Seeded Hidden Backend Orders (Never listed publicly; search-only)
+      // 5-Step Workflow:
+      // 1. รอการชำระเงิน
+      // 2. รอการตรวจสอบ
+      // 3. ชำระเงินแล้ว
+      // 4. IN PROCESS
+      // 5. จัดส่งเรียบร้อยแล้ว (EMS tracking + Pre-packing photos appear ONLY here)
+      // =========================================================================
+      const HIDDEN_BACKEND_ORDERS = [
+        {
+          orderCode: 'C5678-1226-08',
+          channel: 'chat',
+          sequence: 8,
+          status: 'จัดส่งเรียบร้อยแล้ว',
+          estimatedRound: '06/12',
+          customerName: 'คุณมิ้นท์',
+          customerPhone: '0814445678',
+          customerAddress: '99/12 กรุงเทพฯ 10110',
+          contactType: 'X',
+          contactHandle: '@mint_riize',
+          driveLink: '',
+          overallNote: 'สั่งผ่านแชท X · ตัดมุมมนทั้งหมด',
+          grandTotal: 155,
+          lockedSummary: 'เลขออเดอร์ : C5678-1226-08 (สั่งผ่านแชท X)\nรายการสินค้า :\n- โฟโต้การ์ด 5.5×8.5 ซม. พิมพ์ 1 ด้าน [เคลือบ] รวม 15 ใบ (3 ลาย × ลายละ 5 ใบ)\n- สติกเกอร์ไดคัท 50% ขนาด A4 [เคลือบ] รวม 1 แผ่น\nยอดชำระทั้งหมด : 155 บาท',
+          slipDataUrl: '',
+          slipUploadedAt: '05/12/2026 21:15 (แจ้งโอนในแชท)',
+          trackingNumber: 'ED924180532TH',
+          adminNote: 'จัดส่ง EMS เรียบร้อยแล้ว ขอบคุณที่อุดหนุนนะคะ (ข้อมูลส่วนตัวและรูปก่อนแพ็กจะถูกลบอัตโนมัติใน 7 วัน)',
+          packingPhotos: [
+            {
+              type: 'print-qc',
+              title: 'รูปที่ 1 : ตรวจงานพิมพ์ & งานเคลือบครบจำนวน',
+              capturedAt: 'ถ่ายเมื่อ 06/12/2026 04:20 น.',
+              caption: 'โฟโต้การ์ด 15 ใบ + สติกเกอร์ A4 เคลือบเรียบร้อย ตรวจนับครบก่อนลงซองค่ะ'
+            },
+            {
+              type: 'packed-parcel',
+              title: 'รูปที่ 2 : ซองพัสดุ & ดามจั่วปังก่อนปิดซองส่ง',
+              capturedAt: 'ถ่ายเมื่อ 06/12/2026 05:45 น.',
+              caption: 'ดามกระดาษจั่วปังกันยับและใส่ซองกันกระแทกเรียบร้อย จัดส่ง EMS แล้วค่ะ'
+            }
+          ]
+        },
+        {
+          orderCode: 'W9305-1226-06',
+          channel: 'web',
+          sequence: 6,
+          status: 'จัดส่งเรียบร้อยแล้ว',
+          estimatedRound: '06/12',
+          customerName: 'คุณแพรว',
+          customerPhone: '0867779305',
+          customerAddress: '77/4 ปทุมธานี 12120',
+          contactType: 'X',
+          contactHandle: '@praew_9305',
+          driveLink: 'https://drive.google.com/drive/folders/hidden06',
+          overallNote: '',
+          grandTotal: 115,
+          lockedSummary: 'เลขออเดอร์ : W9305-1226-06\nรายการสินค้า :\n- โปสการ์ด 4×6 นิ้ว พิมพ์ 2 ด้าน [มันเงา 240 แกรม] รวม 10 ใบ\nยอดชำระทั้งหมด : 115 บาท',
+          slipDataUrl: '',
+          slipUploadedAt: '03/12/2026 11:20',
+          trackingNumber: 'ED910482719TH',
+          adminNote: 'จัดส่งพัสดุ EMS เรียบร้อยแล้ว ขอบคุณที่อุดหนุนนะคะ (ข้อมูลส่วนตัวและรูปก่อนแพ็กจะถูกลบอัตโนมัติใน 7 วัน)',
+          packingPhotos: [
+            {
+              type: 'packed-parcel',
+              title: 'รูปถ่ายสินค้าและซองพัสดุก่อนจัดส่ง',
+              capturedAt: 'ถ่ายเมื่อ 06/12/2026 05:10 น.',
+              caption: 'โปสการ์ด 4×6 นิ้ว 10 ใบ ดามจั่วปังและแพ็กเรียบร้อยค่ะ'
+            }
+          ]
+        },
+        {
+          orderCode: 'W4829-1226-05',
+          channel: 'web',
+          sequence: 5,
+          status: 'IN PROCESS',
+          estimatedRound: '09/12',
+          customerName: 'คุณบีม',
+          customerPhone: '0891234829',
+          customerAddress: '120/3 ชลบุรี 20130',
+          contactType: 'LINE',
+          contactHandle: 'beam4829',
+          driveLink: 'https://drive.google.com/drive/folders/hidden05',
+          overallNote: '',
+          grandTotal: 285,
+          lockedSummary: 'เลขออเดอร์ : W4829-1226-05\nรายการสินค้า :\n- โฟโต้การ์ด 5.5×8.5 ซม. พิมพ์ 1 ด้าน [เคลือบ] รวม 50 ใบ\nยอดชำระทั้งหมด : 285 บาท',
+          slipDataUrl: '',
+          slipUploadedAt: '05/12/2026 19:40',
+          trackingNumber: '',
+          adminNote: 'กำลังพิมพ์และเคลือบงานตามคิวค่ะ รูปก่อนแพ็กจะอัปเดตพร้อมเลขพัสดุในขั้นที่ 5 นะคะ',
+          packingPhotos: []
+        },
+        {
+          orderCode: 'W1234-1226-07',
+          channel: 'web',
+          sequence: 7,
+          status: 'รอการชำระเงิน',
+          expiresAt: Date.now() + 60 * 60 * 1000,
+          estimatedRound: '09/12',
+          customerName: 'คุณพลอยไพลิน',
+          customerPhone: '0895551234',
+          customerAddress: '88/19 นนทบุรี 11000',
+          contactType: 'X',
+          contactHandle: '@ploy_things',
+          driveLink: 'https://drive.google.com/drive/folders/simulated07',
+          overallNote: '',
+          grandTotal: 150,
+          lockedSummary: 'เลขออเดอร์ : W1234-1226-07\nรายการสินค้า :\n- สติกเกอร์ไดคัท 50% ขนาด A4 [เคลือบ] รวม 2 แผ่น\n- โฟโต้การ์ด 5.5×8.5 ซม. พิมพ์ 1 ด้าน [ไม่เคลือบ/เงา] รวม 10 ใบ\nยอดชำระทั้งหมด : 150 บาท',
+          slipDataUrl: '',
+          slipUploadedAt: '',
+          trackingNumber: '',
+          adminNote: '',
+          packingPhotos: []
+        },
+        {
+          orderCode: 'W1234-1126-02',
+          channel: 'web',
+          sequence: 2,
+          status: 'จัดส่งเรียบร้อยแล้ว',
+          estimatedRound: '28/11',
+          customerName: 'คุณกานดา',
+          customerPhone: '0928881234',
+          customerAddress: '45/8 เชียงใหม่ 50200',
+          contactType: 'X',
+          contactHandle: '@kanda_k',
+          driveLink: 'https://drive.google.com/drive/folders/hidden112602',
+          overallNote: '',
+          grandTotal: 85,
+          lockedSummary: 'เลขออเดอร์ : W1234-1126-02\nรายการสินค้า :\n- โปสการ์ด 4×6 นิ้ว พิมพ์ 1 ด้าน [กึ่งมันกึ่งด้าน 260 แกรม] รวม 10 ใบ\nยอดชำระทั้งหมด : 85 บาท',
+          slipDataUrl: '',
+          slipUploadedAt: '25/11/2026 14:10',
+          trackingNumber: 'ED849201455TH',
+          adminNote: 'จัดส่งเรียบร้อยแล้วค่ะ',
+          packingPhotos: []
+        }
+      ];
+
+      // =========================================================================
+      // Storage Management (Auto-deletes expired unpaid orders after 24h)
+      // =========================================================================
+      function saveOrders(list) {
+        try {
+          localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function purgeExpiredUnpaidOrders(list) {
+        const now = Date.now();
+        return list.filter((o) => {
+          if (o.status === 'รอการชำระเงิน' && o.expiresAt && o.expiresAt <= now) {
+            return false; // Auto-delete expired unpaid order
+          }
+          return true;
+        });
+      }
+
+      function loadOrders() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+          if (raw) {
+            let parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              HIDDEN_BACKEND_ORDERS.forEach((seed) => {
+                const idx = parsed.findIndex((o) => o.orderCode === seed.orderCode);
+                if (idx === -1) {
+                  const copy = JSON.parse(JSON.stringify(seed));
+                  if (copy.orderCode === 'W1234-1226-07') copy.expiresAt = Date.now() + 60 * 60 * 1000;
+                  parsed.push(copy);
+                } else if (seed.orderCode === 'W1234-1226-07' && parsed[idx].status === 'รอการชำระเงิน' && (!parsed[idx].expiresAt || parsed[idx].expiresAt <= Date.now())) {
+                  parsed[idx].expiresAt = Date.now() + 60 * 60 * 1000;
+                }
+              });
+              parsed = purgeExpiredUnpaidOrders(parsed);
+              saveOrders(parsed);
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        const fresh = JSON.parse(JSON.stringify(HIDDEN_BACKEND_ORDERS));
+        fresh.forEach((o) => {
+          if (o.orderCode === 'W1234-1226-07') o.expiresAt = Date.now() + 60 * 60 * 1000;
+        });
+        saveOrders(fresh);
+        return fresh;
+      }
+
+      function getNextSequence(orders) {
+        let maxSeq = 8;
+        orders.forEach((o) => {
+          if (typeof o.sequence === 'number') maxSeq = Math.max(maxSeq, o.sequence);
+          const m = String(o.orderCode || '').match(/^[WC]\d{4}-\d{4}-(\d+)$/i);
+          if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10) || 0);
+        });
+        return maxSeq + 1;
+      }
+
+      function loadActiveUnpaidCode() {
+        try {
+          return localStorage.getItem(STORAGE_UNPAID_KEY) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveActiveUnpaidCode(code) {
+        try {
+          if (code) localStorage.setItem(STORAGE_UNPAID_KEY, code);
+          else localStorage.removeItem(STORAGE_UNPAID_KEY);
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // Application State
+      // =========================================================================
+      const state = {
+        tab: 'shop',
+        category: 'all',
+        cart: [],
+        orders: loadOrders(),
+        selectedTrackerCode: '',
+        lastCreatedOrderCode: '',
+        pendingDuplicatePrefix: '',
+        pendingDuplicateCandidates: [],
+        pendingSlipDataUrl: '',
+        cardDrafts: {}
+      };
+
+      function getEffectiveMinQty(prod) {
+        if (prod.noMinimum) return 1;
+        if (prod.isCombinedEligible) {
+          const hasOtherProduct = state.cart.some((item) => item.category !== 'postcard');
+          return hasOtherProduct ? 1 : prod.minQty;
+        }
+        return prod.minQty;
+      }
+
+      function getCardDraft(prod) {
+        const effMin = getEffectiveMinQty(prod);
+        if (!state.cardDrafts[prod.id]) {
+          state.cardDrafts[prod.id] = {
+            finishIdx: 0,
+            mode: 'perDesign',
+            rows: [{ name: 'ลาย 1', qty: effMin }],
+            equalDesigns: 1,
+            equalQtyEach: effMin,
+            note: ''
+          };
+        }
+        const d = state.cardDrafts[prod.id];
+        if (prod.isTotalSheetOnly) {
+          d.mode = 'perDesign';
+          if (!d.rows || d.rows.length === 0) d.rows = [{ name: 'รวมทั้งหมด', qty: 1 }];
+        }
+        return d;
+      }
+
+      function getDraftTotalQty(prod, draft) {
+        if (prod.isTotalSheetOnly) {
+          return Math.max(1, parseInt(draft.rows[0].qty, 10) || 1);
+        }
+        if (draft.mode === 'equal') {
+          const designs = Math.max(1, parseInt(draft.equalDesigns, 10) || 1);
+          const each = Math.max(1, parseInt(draft.equalQtyEach, 10) || 1);
+          return designs * each;
+        }
+        return draft.rows.reduce((sum, r) => sum + (Math.max(0, parseInt(r.qty, 10) || 0)), 0);
+      }
+
+      // =========================================================================
+      // Tab Navigation
+      // =========================================================================
+      window.switchTab = function (tabName) {
+        state.tab = tabName;
+        const viewShop = document.getElementById('viewShop');
+        const viewTracker = document.getElementById('viewTracker');
+        const navShopBtn = document.getElementById('navShopBtn');
+        const navTrackerBtn = document.getElementById('navTrackerBtn');
+        const mobBar = document.getElementById('mobileBottomBar');
+
+        if (tabName === 'shop') {
+          viewShop.classList.remove('is-hidden');
+          viewTracker.classList.add('is-hidden');
+          navShopBtn.classList.add('active');
+          navTrackerBtn.classList.remove('active');
+          mobBar.classList.add('show-on-shop');
+        } else {
+          viewShop.classList.add('is-hidden');
+          viewTracker.classList.remove('is-hidden');
+          navShopBtn.classList.remove('active');
+          navTrackerBtn.classList.add('active');
+          mobBar.classList.remove('show-on-shop');
+          renderTracker();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      // =========================================================================
+      // Catalog Rendering & Controls
+      // =========================================================================
+      window.setCategory = function (cat) {
+        state.category = cat;
+        document.querySelectorAll('#categoryTabs .filter-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.cat === cat);
+        });
+        renderCatalog();
+      };
+
+      window.renderCatalog = function () {
+        const query = (document.getElementById('catalogSearchInput').value || '').trim().toLowerCase();
+        const grid = document.getElementById('catalogGrid');
+
+        const filtered = CATALOG.filter((p) => {
+          if (state.category !== 'all' && p.category !== state.category) return false;
+          if (!query) return true;
+          const hay = `${p.name} ${p.catLabel} ${p.priceHint} ${p.finishes.map((f) => f.label).join(' ')}`.toLowerCase();
+          return hay.includes(query);
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-muted);font-size:13.5px;">ไม่พบสินค้าที่ค้นหา ลองเปลี่ยนคำค้นหาหรือหมวดหมู่ดูนะคะ</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((prod) => {
+          const draft = getCardDraft(prod);
+          const effMin = getEffectiveMinQty(prod);
+          const selectedFinish = prod.finishes[draft.finishIdx] || prod.finishes[0];
+          const totalQty = getDraftTotalQty(prod, draft);
+          const subTotal = totalQty * selectedFinish.price;
+
+          const minDesc = prod.noMinimum
+            ? 'ไม่มีขั้นต่ำ · นับจำนวนแผ่นรวม'
+            : prod.isCombinedEligible
+              ? `ขั้นต่ำ ${prod.minQty} ${prod.unit} (เหลือขั้นต่ำ 1 ${prod.unit} เมื่อสั่งรวมกับสินค้าอื่น)`
+              : `ขั้นต่ำ ${prod.minQty.toLocaleString('en-US')} ${prod.unit} · แยกลายได้`;
+
+          const finishOptionsHtml = prod.finishes.map((f, idx) =>
+            `<option value="${idx}" ${idx === draft.finishIdx ? 'selected' : ''}>${esc(f.label)} — ${formatBaht(f.price)} / ${prod.unit}</option>`
+          ).join('');
+
+          let designControlsHtml = '';
+          if (prod.isTotalSheetOnly) {
+            designControlsHtml = `
+              <div>
+                <label class="field-label">จำนวนแผ่นรวม (ไม่มีขั้นต่ำ)</label>
+                <input type="number" min="1" class="num-input" value="${draft.rows[0].qty}"
+                  onchange="updateA4SheetQty('${prod.id}', this.value)" />
+              </div>
+            `;
+          } else if (draft.mode === 'equal') {
+            designControlsHtml = `
+              <div>
+                <div class="design-header">
+                  <span class="field-label" style="margin:0;">โหมดหลายลายจำนวนเท่ากัน</span>
+                  <button type="button" class="mode-toggle-btn active" onclick="toggleDesignMode('${prod.id}')">กรอกทีละลาย</button>
+                </div>
+                <div class="equal-grid">
+                  <div>
+                    <label class="field-label">จำนวน (ลาย)</label>
+                    <input type="number" min="1" class="num-input" value="${draft.equalDesigns}"
+                      onchange="updateEqualField('${prod.id}', 'equalDesigns', this.value)" />
+                  </div>
+                  <div>
+                    <label class="field-label">ลายละ (${prod.unit})</label>
+                    <input type="number" min="1" class="num-input" value="${draft.equalQtyEach}"
+                      onchange="updateEqualField('${prod.id}', 'equalQtyEach', this.value)" />
+                  </div>
+                </div>
+              </div>
+            `;
+          } else {
+            const rowsHtml = draft.rows.map((r, rIdx) => {
+              const canRemove = draft.rows.length > 1;
+              return `
+                <div class="design-row ${canRemove ? '' : 'no-remove'}">
+                  <input type="text" class="text-input" placeholder="ชื่อลาย ${rIdx + 1}" value="${esc(r.name)}"
+                    oninput="updateDesignRow('${prod.id}', ${rIdx}, 'name', this.value)" />
+                  <input type="number" min="1" class="num-input" placeholder="จำนวน" value="${r.qty}"
+                    onchange="updateDesignRow('${prod.id}', ${rIdx}, 'qty', this.value)" />
+                  ${canRemove ? `<button type="button" class="remove-row-btn" title="ลบลายนี้" onclick="removeDesignRow('${prod.id}', ${rIdx})">×</button>` : ''}
+                </div>
+              `;
+            }).join('');
+
+            designControlsHtml = `
+              <div>
+                <div class="design-header">
+                  <span class="field-label" style="margin:0;">ชื่อลาย & จำนวน (${prod.unit})</span>
+                  <button type="button" class="mode-toggle-btn" onclick="toggleDesignMode('${prod.id}')">หลายลายจำนวนเท่ากัน</button>
+                </div>
+                <div class="design-rows">${rowsHtml}</div>
+                <button type="button" class="add-row-btn" onclick="addDesignRow('${prod.id}')">+ เพิ่มลาย</button>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="product-card">
+              <div>
+                <div class="card-top">
+                  <div class="thumb-box">${renderProductThumbSVG(prod)}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div>
+                      <span class="badge-cat">${esc(prod.catLabel)}</span>
+                      <span class="price-hint">${esc(prod.priceHint)}</span>
+                    </div>
+                    <h3 class="product-name">${esc(prod.name)}</h3>
+                    <p class="min-hint">${esc(minDesc)}</p>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px;">
+                  <label class="field-label">เลือกประเภท / ผิวสัมผัส / งานเคลือบ</label>
+                  <select class="select-box" onchange="changeProductFinish('${prod.id}', this.value)">
+                    ${finishOptionsHtml}
+                  </select>
+                </div>
+
+                <div style="margin-top:10px;">
+                  ${designControlsHtml}
+                </div>
+
+                <div style="margin-top:10px;">
+                  <label class="field-label">หมายเหตุรายการนี้ (ถ้ามี)</label>
+                  <input type="text" class="text-input" placeholder="เช่น ระบุรายละเอียดลาย..."
+                    value="${esc(draft.note)}" oninput="updateDraftNote('${prod.id}', this.value)" />
+                </div>
+              </div>
+
+              <div>
+                <div class="card-subtotal-bar">
+                  <span>ขั้นต่ำ ${effMin} ${prod.unit}</span>
+                  <span style="color:var(--pink-text);">รวม ${totalQty} ${prod.unit} = ${formatBaht(subTotal)}</span>
+                </div>
+                <div class="card-footer">
+                  <div class="unit-price-big">${formatBaht(selectedFinish.price)} <small>/ ${prod.unit}</small></div>
+                  <button type="button" class="add-cart-btn" onclick="addProductToCart('${prod.id}')">เพิ่มลงตะกร้า</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      };
+
+      window.changeProductFinish = function (prodId, idxStr) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        d.finishIdx = parseInt(idxStr, 10) || 0;
+        renderCatalog();
+      };
+
+      window.toggleDesignMode = function (prodId) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod || prod.isTotalSheetOnly) return;
+        const d = getCardDraft(prod);
+        const effMin = getEffectiveMinQty(prod);
+        if (d.mode === 'perDesign') {
+          d.mode = 'equal';
+          d.equalDesigns = Math.max(1, d.rows.length);
+          d.equalQtyEach = Math.max(1, Math.ceil(effMin / d.equalDesigns));
+        } else {
+          d.mode = 'perDesign';
+          d.rows = [{ name: 'ลาย 1', qty: effMin }];
+        }
+        renderCatalog();
+      };
+
+      window.addDesignRow = function (prodId) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        d.rows.push({ name: `ลาย ${d.rows.length + 1}`, qty: 1 });
+        renderCatalog();
+      };
+
+      window.removeDesignRow = function (prodId, rowIdx) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        if (d.rows.length <= 1) return;
+        d.rows.splice(rowIdx, 1);
+        enforceDraftMinimum(prod, d, true);
+        renderCatalog();
+      };
+
+      function enforceDraftMinimum(prod, d, notify) {
+        const effMin = getEffectiveMinQty(prod);
+        if (prod.isTotalSheetOnly) {
+          d.rows[0].qty = Math.max(1, parseInt(d.rows[0].qty, 10) || 1);
+          return;
+        }
+        if (d.mode === 'equal') {
+          const designs = Math.max(1, parseInt(d.equalDesigns, 10) || 1);
+          let each = Math.max(1, parseInt(d.equalQtyEach, 10) || 1);
+          if (designs * each < effMin) {
+            each = Math.ceil(effMin / designs);
+            if (notify) showToast(`ปรับจำนวนขั้นต่ำรวมของ "${prod.name}" เป็นอย่างน้อย ${effMin} ${prod.unit} ค่ะ`);
+          }
+          d.equalDesigns = designs;
+          d.equalQtyEach = each;
+        } else {
+          d.rows.forEach((r) => {
+            r.qty = Math.max(1, parseInt(r.qty, 10) || 1);
+          });
+          const sum = d.rows.reduce((acc, r) => acc + r.qty, 0);
+          if (sum < effMin) {
+            const diff = effMin - sum;
+            d.rows[d.rows.length - 1].qty += diff;
+            if (notify) showToast(`ล็อกจำนวนขั้นต่ำรวมของ "${prod.name}" อย่างน้อย ${effMin} ${prod.unit} ค่ะ`);
+          }
+        }
+      }
+
+      window.updateDesignRow = function (prodId, rowIdx, field, value) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        if (!d.rows[rowIdx]) return;
+        if (field === 'name') {
+          d.rows[rowIdx].name = value;
+        } else {
+          d.rows[rowIdx].qty = Math.max(1, parseInt(value, 10) || 1);
+          enforceDraftMinimum(prod, d, true);
+          renderCatalog();
+        }
+      };
+
+      window.updateEqualField = function (prodId, field, value) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        d[field] = Math.max(1, parseInt(value, 10) || 1);
+        enforceDraftMinimum(prod, d, true);
+        renderCatalog();
+      };
+
+      window.updateA4SheetQty = function (prodId, value) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        d.rows[0].qty = Math.max(1, parseInt(value, 10) || 1);
+        renderCatalog();
+      };
+
+      window.updateDraftNote = function (prodId, value) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        getCardDraft(prod).note = value;
+      };
+
+      window.addProductToCart = function (prodId) {
+        const prod = CATALOG.find((p) => p.id === prodId);
+        if (!prod) return;
+        const d = getCardDraft(prod);
+        enforceDraftMinimum(prod, d, true);
+
+        const finish = prod.finishes[d.finishIdx] || prod.finishes[0];
+        const totalQty = getDraftTotalQty(prod, d);
+        let designDetailText = '';
+
+        if (prod.isTotalSheetOnly) {
+          designDetailText = `รวม ${totalQty} แผ่น`;
+        } else if (d.mode === 'equal') {
+          designDetailText = `${d.equalDesigns} ลาย × ลายละ ${d.equalQtyEach} ${prod.unit}`;
+        } else {
+          designDetailText = d.rows
+            .map((r, idx) => `${(r.name || `ลาย ${idx + 1}`).trim()}: ${r.qty} ${prod.unit}`)
+            .join(', ');
+        }
+
+        state.cart.push({
+          uid: 'ci_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          prodId: prod.id,
+          category: prod.category,
+          name: prod.name,
+          unit: prod.unit,
+          minQty: prod.noMinimum ? 1 : prod.minQty,
+          isCombinedEligible: !!prod.isCombinedEligible,
+          finishLabel: finish.label,
+          unitPrice: finish.price,
+          totalQty,
+          designDetailText,
+          note: (d.note || '').trim()
+        });
+
+        showToast(`เพิ่ม "${prod.name}" ลงตะกร้าแล้วค่ะ`);
+        renderCatalog();
+        renderCart();
+      };
+
+      // =========================================================================
+      // Cart & Locked Summary Rendering
+      // =========================================================================
+      function buildOrderCodePreview() {
+        const phone = (document.getElementById('custPhone').value || '').replace(/\D/g, '');
+        const last4 = phone.length === 10 ? phone.slice(-4) : 'XXXX';
+        const seq = pad2(getNextSequence(state.orders));
+        return `W${last4}-${getCurrentMMYY()}-${seq}`;
+      }
+
+      window.handlePhoneInput = function (el) {
+        el.value = (el.value || '').replace(/\D/g, '').slice(0, 10);
+        const code = buildOrderCodePreview();
+        document.getElementById('previewOrderIdInput').value = code;
+        const hint = document.getElementById('phoneCodeHint');
+        if (el.value.length === 10) {
+          hint.textContent = `รหัสออเดอร์ของคุณคือ ${code} (ค้นหาสั้นด้วย W${el.value.slice(-4)} ได้)`;
+        } else {
+          hint.textContent = `เลข 4 ตัวท้ายเบอร์มือถือจะเป็นรหัส XXXX ใน ${code}`;
+        }
+        updateLockedSummaryBox();
+      };
+
+      function updateLockedSummaryBox() {
+        const code = buildOrderCodePreview();
+        const itemsSubtotal = state.cart.reduce((sum, item) => sum + item.totalQty * item.unitPrice, 0);
+        const grandTotal = itemsSubtotal + SHIPPING_FEE - DISCOUNT_FEE;
+
+        const lines = state.cart.length === 0
+          ? ['- (ยังไม่มีรายการสินค้าในตะกร้า)']
+          : state.cart.map((item) => {
+              const notePart = item.note ? ` [หมายเหตุ: ${item.note}]` : '';
+              return `- ${item.name} [${item.finishLabel}] รวม ${item.totalQty} ${item.unit} (${item.designDetailText})${notePart}`;
+            });
+
+        const summaryText =
+`เลขออเดอร์ : ${code}
+รายการสินค้า :
+${lines.join('\n')}
+ยอดชำระทั้งหมด : ${formatNumberPlain(grandTotal)} บาท`;
+
+        document.getElementById('lockedSummaryBox').value = summaryText;
+      }
+
+      window.renderCart = function () {
+        const container = document.getElementById('cartItemsContainer');
+        document.getElementById('previewRoundInput').value = getEstimatedRoundStr();
+        document.getElementById('previewOrderIdInput').value = buildOrderCodePreview();
+
+        if (state.cart.length === 0) {
+          container.innerHTML = `
+            <div class="empty-cart-box">
+              <strong>ยังไม่มีสินค้าในตะกร้า</strong><br/>
+              เลือกสินค้าจากฝั่งสีชมพูด้านซ้าย แล้วกด "เพิ่มลงตะกร้า"
+            </div>
+          `;
+        } else {
+          container.innerHTML = state.cart.map((item, idx) => {
+            const lineTotal = item.totalQty * item.unitPrice;
+            return `
+              <div class="cart-item-card">
+                <div class="cart-item-top">
+                  <div style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;">
+                    <div class="cart-thumb">${renderProductThumbSVG(item)}</div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="font-size:13px;font-weight:800;color:var(--text-main);">${esc(item.name)}</div>
+                      <div style="font-size:11.5px;color:var(--mint-text);font-weight:700;">${esc(item.finishLabel)} · ${formatBaht(item.unitPrice)}/${item.unit}</div>
+                      <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(item.designDetailText)}</div>
+                    </div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0;">
+                    <div style="font-size:13.5px;font-weight:800;color:var(--mint-text);margin-bottom:4px;">${formatBaht(lineTotal)}</div>
+                    <button type="button" class="del-cart-btn" onclick="removeCartItem(${idx})">ลบ</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;">
+                  <div style="display:inline-flex;align-items:center;gap:6px;">
+                    <span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">จำนวนรวม:</span>
+                    <button type="button" class="clear-cart-btn" style="padding:2px 8px;" onclick="adjustCartItemQty(${idx}, -1)">-</button>
+                    <strong style="font-size:12.5px;min-width:28px;text-align:center;">${item.totalQty}</strong>
+                    <button type="button" class="clear-cart-btn" style="padding:2px 8px;" onclick="adjustCartItemQty(${idx}, 1)">+</button>
+                    <span style="font-size:11.5px;color:var(--text-muted);">${item.unit}</span>
+                  </div>
+                </div>
+                <div style="margin-top:8px;">
+                  <input type="text" class="text-input" style="padding:6px 9px;font-size:12px;"
+                    placeholder="หมายเหตุรายการนี้..." value="${esc(item.note)}"
+                    oninput="updateCartItemNote(${idx}, this.value)" />
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const totalQty = state.cart.reduce((s, i) => s + i.totalQty, 0);
+        const itemsSubtotal = state.cart.reduce((s, i) => s + i.totalQty * i.unitPrice, 0);
+        const grandTotal = itemsSubtotal + SHIPPING_FEE - DISCOUNT_FEE;
+
+        document.getElementById('totalQtyLabel').textContent = totalQty.toLocaleString('en-US');
+        document.getElementById('itemsSubtotalLabel').textContent = formatBaht(itemsSubtotal);
+        document.getElementById('grandTotalLabel').textContent = formatBaht(grandTotal);
+
+        document.getElementById('headerCartBadge').textContent = state.cart.length;
+        document.getElementById('mobItemCount').textContent = `${state.cart.length} รายการ`;
+        document.getElementById('mobTotalQty').textContent = totalQty.toLocaleString('en-US');
+        document.getElementById('mobGrandTotal').textContent = formatBaht(grandTotal);
+
+        updateLockedSummaryBox();
+        updateRecoveryBanner();
+      };
+
+      window.adjustCartItemQty = function (idx, delta) {
+        const item = state.cart[idx];
+        if (!item) return;
+        const hasOtherProduct = state.cart.some((c) => c.category !== 'postcard');
+        const effMin = (item.isCombinedEligible && hasOtherProduct) ? 1 : (item.minQty || 1);
+        const nextQty = item.totalQty + delta;
+        if (nextQty < effMin) {
+          showToast(`จำนวนขั้นต่ำของ "${item.name}" คือ ${effMin} ${item.unit} ค่ะ`);
+          return;
+        }
+        item.totalQty = nextQty;
+        item.designDetailText = `รวม ${nextQty} ${item.unit}`;
+        renderCart();
+      };
+
+      window.updateCartItemNote = function (idx, val) {
+        if (!state.cart[idx]) return;
+        state.cart[idx].note = val;
+        updateLockedSummaryBox();
+      };
+
+      window.removeCartItem = function (idx) {
+        state.cart.splice(idx, 1);
+        renderCatalog();
+        renderCart();
+      };
+
+      window.clearCart = function () {
+        if (state.cart.length === 0) return;
+        state.cart = [];
+        renderCatalog();
+        renderCart();
+        showToast('ล้างรายการในตะกร้าแล้วค่ะ');
+      };
+
+      window.copyLockedSummary = function () {
+        const text = document.getElementById('lockedSummaryBox').value;
+        copyText(text, 'คัดลอกสรุปออเดอร์เรียบร้อยแล้วค่ะ');
+      };
+
+      // =========================================================================
+      // Submit New Order, Confirmation Modal & Active Unpaid Recovery
+      // =========================================================================
+      window.submitNewOrder = function () {
+        if (state.cart.length === 0) {
+          showToast('กรุณาเพิ่มสินค้าลงตะกร้าอย่างน้อย 1 รายการก่อนนะคะ');
+          return;
+        }
+
+        const custName = (document.getElementById('custName').value || '').trim();
+        const custPhone = (document.getElementById('custPhone').value || '').replace(/\D/g, '');
+        const custAddress = (document.getElementById('custAddress').value || '').trim();
+        const contactType = document.getElementById('contactType').value;
+        const contactHandle = (document.getElementById('contactHandle').value || '').trim();
+        const driveLink = (document.getElementById('driveLink').value || '').trim();
+        const overallNote = (document.getElementById('overallNote').value || '').trim();
+
+        if (!custName) {
+          showToast('กรุณากรอกชื่อ-นามสกุลผู้รับพัสดุค่ะ');
+          document.getElementById('custName').focus();
+          return;
+        }
+        if (custPhone.length !== 10) {
+          showToast('กรุณากรอกเบอร์มือถือให้ครบ 10 หลัก (ใช้ 4 ตัวท้ายสร้างรหัสออเดอร์) ค่ะ');
+          document.getElementById('custPhone').focus();
+          return;
+        }
+        if (!custAddress) {
+          showToast('กรุณากรอกที่อยู่จัดส่งพร้อมรหัสไปรษณีย์ค่ะ');
+          document.getElementById('custAddress').focus();
+          return;
+        }
+        if (!contactHandle) {
+          showToast('กรุณากรอกไอดีหรือชื่อบัญชี X / LINE ค่ะ');
+          document.getElementById('contactHandle').focus();
+          return;
+        }
+        if (!driveLink || !/^https?:\/\//i.test(driveLink)) {
+          showToast('กรุณากรอกลิงก์ Google Drive ไฟล์งานพิมพ์ให้ถูกต้องค่ะ');
+          document.getElementById('driveLink').focus();
+          return;
+        }
+
+        const seq = getNextSequence(state.orders);
+        const shortPrefix = `W${custPhone.slice(-4)}`;
+        const orderCode = `${shortPrefix}-${getCurrentMMYY()}-${pad2(seq)}`;
+        const estimatedRound = getEstimatedRoundStr();
+        const itemsSubtotal = state.cart.reduce((sum, item) => sum + item.totalQty * item.unitPrice, 0);
+        const grandTotal = itemsSubtotal + SHIPPING_FEE - DISCOUNT_FEE;
+
+        const lines = state.cart.map((item) => {
+          const notePart = item.note ? ` [หมายเหตุ: ${item.note}]` : '';
+          return `- ${item.name} [${item.finishLabel}] รวม ${item.totalQty} ${item.unit} (${item.designDetailText})${notePart}`;
+        });
+
+        const lockedSummary =
+`เลขออเดอร์ : ${orderCode}
+รายการสินค้า :
+${lines.join('\n')}
+ยอดชำระทั้งหมด : ${formatNumberPlain(grandTotal)} บาท`;
+
+        const newOrder = {
+          orderCode,
+          channel: 'web',
+          sequence: seq,
+          status: 'รอการชำระเงิน',
+          expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24-hour payment window
+          estimatedRound,
+          customerName: custName,
+          customerPhone: custPhone,
+          customerAddress: custAddress,
+          contactType,
+          contactHandle,
+          driveLink,
+          overallNote,
+          grandTotal,
+          lockedSummary,
+          slipDataUrl: '',
+          slipUploadedAt: '',
+          trackingNumber: '',
+          adminNote: '',
+          packingPhotos: []
+        };
+
+        state.orders.push(newOrder);
+        saveOrders(state.orders);
+        saveActiveUnpaidCode(orderCode);
+        syncToAppsScript('createOrder', newOrder);
+
+        state.cart = [];
+        state.lastCreatedOrderCode = orderCode;
+        renderCatalog();
+        renderCart();
+
+        // Open Confirmation Modal
+        document.getElementById('modalShortCode').textContent = shortPrefix;
+        document.getElementById('modalFullOrderCode').textContent = orderCode;
+        document.getElementById('modalGrandTotal').textContent = formatBaht(grandTotal);
+        document.getElementById('orderConfirmModal').classList.remove('is-hidden');
+      };
+
+      window.closeOrderConfirmModal = function () {
+        document.getElementById('orderConfirmModal').classList.add('is-hidden');
+      };
+
+      window.goToCreatedOrderSlip = function () {
+        closeOrderConfirmModal();
+        const code = state.lastCreatedOrderCode || loadActiveUnpaidCode();
+        if (!code) return;
+        state.pendingDuplicatePrefix = '';
+        state.pendingDuplicateCandidates = [];
+        state.selectedTrackerCode = code;
+        document.getElementById('trackerSearchInput').value = code;
+        switchTab('tracker');
+      };
+
+      function updateRecoveryBanner() {
+        const banner = document.getElementById('recoveryBanner');
+        const unpaidCode = loadActiveUnpaidCode();
+        if (!unpaidCode) {
+          banner.classList.add('is-hidden');
+          return;
+        }
+        const order = state.orders.find((o) => o.orderCode === unpaidCode);
+        if (!order || order.status !== 'รอการชำระเงิน') {
+          saveActiveUnpaidCode('');
+          banner.classList.add('is-hidden');
+          return;
+        }
+        document.getElementById('recoveryOrderText').textContent = `${order.orderCode} (ยอดชำระ ${formatBaht(order.grandTotal)})`;
+        banner.classList.remove('is-hidden');
+      }
+
+      window.openRecoveredOrder = function () {
+        const unpaidCode = loadActiveUnpaidCode();
+        if (!unpaidCode) return;
+        state.pendingDuplicatePrefix = '';
+        state.pendingDuplicateCandidates = [];
+        state.selectedTrackerCode = unpaidCode;
+        document.getElementById('trackerSearchInput').value = unpaidCode;
+        switchTab('tracker');
+      };
+
+      // =========================================================================
+      // Smart 'WXXXX' / 'CXXXX' Search + Duplicate Verification + 5-Step Timeline
+      // Pre-Packing Photos & EMS appear ONLY inside Step 5 ('จัดส่งเรียบร้อยแล้ว')
+      // =========================================================================
+      const TIMELINE_STAGES = [
+        { key: 'รอการชำระเงิน', label: '1. รอการชำระเงิน (กรุณาโอนพร้อมเพย์และแนบสลิปภายใน 24 ชม.)' },
+        { key: 'รอการตรวจสอบ', label: '2. รอการตรวจสอบ (ตรวจสอบยอดภายใน 24 ชม. หลังแจ้งโอน)' },
+        { key: 'ชำระเงินแล้ว', label: '3. ชำระเงินแล้ว (ยืนยันยอดเรียบร้อย)' },
+        { key: 'IN PROCESS', label: '4. IN PROCESS (กำลังผลิตและตรวจสอบงานพิมพ์)' },
+        { key: 'จัดส่งเรียบร้อยแล้ว', label: '5. จัดส่งเรียบร้อยแล้ว (อัปเดตเลขพัสดุ EMS และรูปก่อนแพ็กเรียบร้อย)' }
+      ];
+
+      let countdownTimerId = null;
+
+      function formatCountdown(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const clock = `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`;
+        return `${clock} (${hrs > 0 ? hrs + ' ชม. ' : ''}${mins} นาที ${secs} วินาที)`;
+      }
+
+      function refreshCountdownBox() {
+        const alertBox = document.getElementById('trkDeadlineAlertBox');
+        const textEl = document.getElementById('trkCountdownText');
+        const order = state.orders.find((o) => o.orderCode === state.selectedTrackerCode);
+
+        if (!order || order.status !== 'รอการชำระเงิน' || !order.expiresAt) {
+          alertBox.classList.add('is-hidden');
+          return;
+        }
+
+        const remaining = order.expiresAt - Date.now();
+        if (remaining <= 0) {
+          const expiredCode = order.orderCode;
+          state.orders = state.orders.filter((o) => o.orderCode !== expiredCode);
+          saveOrders(state.orders);
+          if (loadActiveUnpaidCode() === expiredCode) {
+            saveActiveUnpaidCode('');
+          }
+          state.selectedTrackerCode = '';
+          updateRecoveryBanner();
+          renderTracker();
+          document.getElementById('trackerEmptyState').innerHTML =
+            `<strong style="color:var(--pink-text);">ออเดอร์ ${esc(expiredCode)} ถูกยกเลิกและลบออกจากระบบอัตโนมัติเนื่องจากเกินกำหนดแจ้งโอน 24 ชม.</strong><br/>กรุณากดสั่งซื้อเข้ามาใหม่ในหน้า "สั่งผลิตสินค้า" นะคะ`;
+          return;
+        }
+
+        alertBox.classList.remove('is-hidden');
+        textEl.textContent = formatCountdown(remaining);
+      }
+
+      function startCountdownLoop() {
+        if (countdownTimerId) clearInterval(countdownTimerId);
+        refreshCountdownBox();
+        countdownTimerId = setInterval(() => {
+          if (state.tab === 'tracker') {
+            refreshCountdownBox();
+          }
+        }, 1000);
+      }
+
+      window.searchOrderByCode = function () {
+        state.orders = purgeExpiredUnpaidOrders(state.orders);
+        saveOrders(state.orders);
+
+        const raw = (document.getElementById('trackerSearchInput').value || '').trim().toUpperCase();
+        const emptyEl = document.getElementById('trackerEmptyState');
+        const verifyCard = document.getElementById('trackerVerifyCard');
+        const resultCard = document.getElementById('trackerResultCard');
+
+        verifyCard.classList.add('is-hidden');
+        document.getElementById('verifyErrorMsg').classList.add('is-hidden');
+        state.pendingDuplicatePrefix = '';
+        state.pendingDuplicateCandidates = [];
+
+        if (!raw) {
+          showToast('กรุณากรอกรหัส WXXXX / CXXXX หรือรหัสเต็มก่อนค้นหาค่ะ');
+          return;
+        }
+
+        // Case 1: Full Order ID entered
+        if (/^[WC]\d{4}-\d{4}-\d{2,}$/.test(raw)) {
+          const exact = state.orders.find((o) => o.orderCode.toUpperCase() === raw);
+          if (!exact) {
+            state.selectedTrackerCode = '';
+            resultCard.classList.add('is-hidden');
+            emptyEl.classList.remove('is-hidden');
+            emptyEl.innerHTML = `<strong style="color:var(--pink-text);">ไม่พบข้อมูลคำสั่งซื้อรหัส "${esc(raw)}"</strong><br/>(อาจถูกยกเลิกและลบอัตโนมัติเนื่องจากเกินกำหนดชำระ 24 ชม. หรือกรอกรหัสไม่ถูกต้องค่ะ)`;
+            return;
+          }
+          state.selectedTrackerCode = exact.orderCode;
+          renderTracker();
+          return;
+        }
+
+        // Case 2: Short Prefix entered
+        const shortMatch = raw.match(/^([WC]?)(\d{4})$/);
+        if (shortMatch) {
+          const channelChar = shortMatch[1];
+          const digits = shortMatch[2];
+          const displayPrefix = `${channelChar || 'W/C'}${digits}`;
+
+          const matches = state.orders.filter((o) => {
+            const codeUpper = o.orderCode.toUpperCase();
+            if (channelChar) {
+              return codeUpper.startsWith(`${channelChar}${digits}-`);
+            }
+            return codeUpper.startsWith(`W${digits}-`) || codeUpper.startsWith(`C${digits}-`);
+          });
+
+          if (matches.length === 0) {
+            state.selectedTrackerCode = '';
+            resultCard.classList.add('is-hidden');
+            emptyEl.classList.remove('is-hidden');
+            emptyEl.innerHTML = `<strong style="color:var(--pink-text);">ไม่พบคำสั่งซื้อที่ใช้รหัส "${esc(displayPrefix)}"</strong><br/>(อาจถูกยกเลิกอัตโนมัติเนื่องจากเกินกำหนดชำระ 24 ชม. หรือรหัสไม่ถูกต้องค่ะ)`;
+            return;
+          }
+
+          if (matches.length === 1) {
+            state.selectedTrackerCode = matches[0].orderCode;
+            renderTracker();
+            return;
+          }
+
+          // >= 2 orders share the same prefix -> Require verification
+          state.selectedTrackerCode = '';
+          state.pendingDuplicatePrefix = displayPrefix;
+          state.pendingDuplicateCandidates = matches;
+
+          emptyEl.classList.add('is-hidden');
+          resultCard.classList.add('is-hidden');
+          verifyCard.classList.remove('is-hidden');
+
+          document.getElementById('verifyHeading').textContent = `พบออเดอร์ที่ใช้เลขท้ายเบอร์ ${displayPrefix} มากกว่า 1 รายการ`;
+          document.getElementById('verifyDescription').innerHTML =
+            `พบออเดอร์ที่ใช้เลขท้ายเบอร์ <strong>${esc(displayPrefix)}</strong> มากกว่า 1 รายการ กรุณายืนยันรหัสเต็ม (<strong>WXXXX-MMYY-NN / CXXXX-MMYY-NN</strong>) หรือช่องทางติดต่อสำรอง (<strong>X / LINE</strong>) ที่กรอกไว้ตอนสั่งซื้อเพื่อเปิดดูข้อมูล`;
+          const secretInput = document.getElementById('verifySecretInput');
+          secretInput.value = '';
+          secretInput.placeholder = `กรอกรหัสเต็ม ${channelChar || 'W'}${digits}-MMYY-NN หรือชื่อ X / LINE เช่น @username`;
+          secretInput.focus();
+          return;
+        }
+
+        state.selectedTrackerCode = '';
+        resultCard.classList.add('is-hidden');
+        emptyEl.classList.remove('is-hidden');
+        emptyEl.innerHTML = `<strong style="color:var(--pink-text);">รูปแบบรหัสไม่ถูกต้อง</strong><br/>กรุณากรอกแบบสั้น <strong>WXXXX</strong> (สั่งเว็บ) หรือ <strong>CXXXX</strong> (สั่งแชท) เช่น <code>C5678</code> หรือ <code>W1234</code> ค่ะ`;
+      };
+
+      window.verifyDuplicateOrder = function () {
+        const inputVal = (document.getElementById('verifySecretInput').value || '').trim();
+        const errEl = document.getElementById('verifyErrorMsg');
+
+        if (!inputVal || state.pendingDuplicateCandidates.length === 0) {
+          errEl.classList.remove('is-hidden');
+          return;
+        }
+
+        const upperInput = inputVal.toUpperCase();
+        const normInputHandle = normalizeHandle(inputVal);
+
+        const verifiedOrder = state.pendingDuplicateCandidates.find((o) => {
+          const matchFullCode = o.orderCode.toUpperCase() === upperInput;
+          const matchHandle = normInputHandle.length > 0 && normalizeHandle(o.contactHandle) === normInputHandle;
+          return matchFullCode || matchHandle;
+        });
+
+        if (!verifiedOrder) {
+          errEl.classList.remove('is-hidden');
+          return;
+        }
+
+        errEl.classList.add('is-hidden');
+        document.getElementById('trackerVerifyCard').classList.add('is-hidden');
+        state.pendingDuplicatePrefix = '';
+        state.pendingDuplicateCandidates = [];
+        state.selectedTrackerCode = verifiedOrder.orderCode;
+        renderTracker();
+        showToast(`ยืนยันสำเร็จ กำลังแสดงข้อมูลออเดอร์ ${verifiedOrder.orderCode} ค่ะ`);
+      };
+
+      window.renderTracker = function () {
+        const emptyEl = document.getElementById('trackerEmptyState');
+        const resultCard = document.getElementById('trackerResultCard');
+        const order = state.orders.find((o) => o.orderCode === state.selectedTrackerCode);
+
+        if (!order) {
+          if (state.pendingDuplicateCandidates.length === 0) {
+            emptyEl.classList.remove('is-hidden');
+          }
+          resultCard.classList.add('is-hidden');
+          return;
+        }
+
+        emptyEl.classList.add('is-hidden');
+        document.getElementById('trackerVerifyCard').classList.add('is-hidden');
+        resultCard.classList.remove('is-hidden');
+
+        const isChatOrder = order.channel === 'chat' || order.orderCode.toUpperCase().startsWith('C');
+        const channelBadge = document.getElementById('trkChannelBadge');
+        channelBadge.textContent = isChatOrder ? 'สั่งผ่านแชท (C)' : 'สั่งผ่านหน้าเว็บ (W)';
+        channelBadge.className = isChatOrder ? 'channel-pill chat' : 'channel-pill';
+
+        document.getElementById('trkOrderCode').textContent = order.orderCode;
+        document.getElementById('trkLockedSummary').value = order.lockedSummary;
+        document.getElementById('trkPromptpayName').textContent = CONFIG.PROMPTPAY_NAME;
+        document.getElementById('trkPromptpayId').textContent = CONFIG.PROMPTPAY_ID;
+
+        const badge = document.getElementById('trkStatusBadge');
+        badge.textContent = order.status;
+        badge.className = 'status-badge ' + (
+          order.status === 'รอการชำระเงิน' ? 'badge-wait' :
+          order.status === 'รอการตรวจสอบ' ? 'badge-check' : 'badge-ok'
+        );
+
+        refreshCountdownBox();
+
+        // Payment & Slip Sections
+        const paySec = document.getElementById('trkPaymentSection');
+        const slipSavedBox = document.getElementById('trkSlipSavedBox');
+        if (order.status === 'รอการชำระเงิน') {
+          paySec.classList.remove('is-hidden');
+          document.getElementById('trkPayAmount').textContent = formatBaht(order.grandTotal);
+          slipSavedBox.classList.add('is-hidden');
+        } else {
+          paySec.classList.add('is-hidden');
+          if (order.slipDataUrl) {
+            slipSavedBox.classList.remove('is-hidden');
+            document.getElementById('trkSlipSavedTime').textContent = order.slipUploadedAt || 'บันทึกแล้ว';
+            document.getElementById('trkSlipSavedImg').src = order.slipDataUrl;
+          } else {
+            slipSavedBox.classList.add('is-hidden');
+          }
+        }
+
+        // 5-Step Status Timeline — Pre-Packing Photos & EMS appear ONLY inside Step 5!
+        const activeIdx = TIMELINE_STAGES.findIndex((s) => s.key === order.status);
+        const photos = Array.isArray(order.packingPhotos) ? order.packingPhotos : [];
+
+        document.getElementById('trkTimelineList').innerHTML = TIMELINE_STAGES.map((st, idx) => {
+          const isDone = idx < activeIdx;
+          const isCurrent = idx === activeIdx;
+          const cls = isDone ? 'timeline-step done' : isCurrent ? 'timeline-step current' : 'timeline-step';
+
+          let step5ContentHtml = '';
+          if (st.key === 'จัดส่งเรียบร้อยแล้ว' && order.status === 'จัดส่งเรียบร้อยแล้ว') {
+            const emsHtml = order.trackingNumber ? `
+              <div class="ems-strip">
+                <div>
+                  <span style="font-size:12px;color:var(--mint-text);font-weight:700;">เลขพัสดุ EMS : </span>
+                  <strong style="font-size:15px;color:var(--pink-text);">${esc(order.trackingNumber)}</strong>
+                </div>
+                <button type="button" class="copy-btn" onclick="copyText('${esc(order.trackingNumber)}', 'คัดลอกเลขพัสดุ EMS แล้วค่ะ')">
+                  คัดลอกเลขพัสดุ
+                </button>
+              </div>
+            ` : '';
+
+            const galleryHtml = photos.length > 0 ? `
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong style="font-size:13px;color:var(--mint-text);">📸 รูปสินค้าจริงก่อนแพ็กจัดส่ง (${photos.length} รูป)</strong>
+                  <span style="font-size:11px;color:var(--text-muted);">กดที่รูปเพื่อขยายเต็มจอได้</span>
+                </div>
+                <div class="packing-gallery-grid">
+                  ${photos.map((p, pIdx) => `
+                    <div class="packing-photo-item" onclick="openPhotoLightbox(${pIdx})" title="กดเพื่อขยายดูรูปขนาดเต็ม">
+                      <div class="packing-photo-visual">
+                        ${buildPackingPhotoSVG(p.type, order.orderCode)}
+                        <span class="photo-zoom-tag">🔍 กดขยายดูรูป</span>
+                      </div>
+                      <div class="packing-photo-meta">
+                        <strong>${esc(p.title)}</strong>
+                        <span>${esc(p.capturedAt)}</span>
+                        <div style="margin-top:4px;font-size:11.5px;color:var(--text-main);">${esc(p.caption)}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div style="font-size:11px;color:var(--amber-text);margin-top:8px;font-weight:600;">
+                  * รูปก่อนแพ็กและข้อมูลส่วนตัวจะถูกลบออกจากระบบโดยอัตโนมัติภายใน 7 วันหลังจัดส่งเรียบร้อยแล้ว
+                </div>
+              </div>
+            ` : '';
+
+            if (emsHtml || galleryHtml) {
+              step5ContentHtml = `<div class="step5-shipped-box">${emsHtml}${galleryHtml}</div>`;
+            }
+          }
+
+          return `
+            <div class="${cls}">
+              <div class="timeline-step-head">
+                <span class="step-dot">${isDone ? '✓' : idx + 1}</span>
+                <span>${esc(st.label)}</span>
+              </div>
+              ${step5ContentHtml}
+            </div>
+          `;
+        }).join('');
+
+        // Store Note
+        const noteBox = document.getElementById('trkAdminNoteBox');
+        if (order.adminNote) {
+          noteBox.classList.remove('is-hidden');
+          document.getElementById('trkAdminNoteText').textContent = order.adminNote;
+        } else {
+          noteBox.classList.add('is-hidden');
+        }
+
+        // Metadata (No Full Street Address)
+        document.getElementById('trkCustName').textContent = order.customerName;
+        document.getElementById('trkOrderChannelText').textContent = isChatOrder
+          ? `สั่งผ่านแชท ${order.contactType || 'X / LINE'} (${order.contactHandle || '-'})`
+          : `สั่งผ่านหน้าเว็บไซต์ (${order.contactType || 'X'} : ${order.contactHandle || '-'})`;
+        document.getElementById('trkEstRound').textContent = order.estimatedRound;
+        document.getElementById('trkPayStatus').textContent =
+          order.status === 'รอการชำระเงิน' ? 'ยังไม่ชำระเงิน (แจ้งโอนได้ภายใน 24 ชม. · โอนช้าไม่มีค่าปรับ)' :
+          order.status === 'รอการตรวจสอบ' ? 'แนบสลิปแล้ว · รอตรวจสอบภายใน 24 ชม.' :
+          order.slipUploadedAt ? `ชำระเงินเรียบร้อยแล้ว (${order.slipUploadedAt})` : 'ชำระเงินเรียบร้อยแล้ว';
+
+        const driveRow = document.getElementById('trkDriveRow');
+        if (order.driveLink) {
+          driveRow.classList.remove('is-hidden');
+          document.getElementById('trkDriveLink').href = order.driveLink;
+        } else {
+          driveRow.classList.add('is-hidden');
+        }
+
+        const overallRow = document.getElementById('trkOverallNoteRow');
+        if (order.overallNote) {
+          overallRow.classList.remove('is-hidden');
+          document.getElementById('trkOverallNote').textContent = order.overallNote;
+        } else {
+          overallRow.classList.add('is-hidden');
+        }
+      };
+
+      window.openPhotoLightbox = function (photoIdx) {
+        const order = state.orders.find((o) => o.orderCode === state.selectedTrackerCode);
+        if (!order || !Array.isArray(order.packingPhotos) || !order.packingPhotos[photoIdx]) return;
+        const p = order.packingPhotos[photoIdx];
+        document.getElementById('lightboxTitle').textContent = `📸 ${p.title} (${order.orderCode})`;
+        document.getElementById('lightboxTime').textContent = p.capturedAt || '';
+        document.getElementById('lightboxVisualSlot').innerHTML = buildPackingPhotoSVG(p.type, order.orderCode);
+        document.getElementById('lightboxCaption').textContent = p.caption || '';
+        document.getElementById('photoLightbox').classList.remove('is-hidden');
+      };
+
+      window.closePhotoLightbox = function () {
+        document.getElementById('photoLightbox').classList.add('is-hidden');
+      };
+
+      window.handleSlipFileChange = function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          state.pendingSlipDataUrl = ev.target.result;
+          document.getElementById('slipPreviewImg').src = state.pendingSlipDataUrl;
+          document.getElementById('slipPreviewBox').classList.remove('is-hidden');
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.confirmSlipUpload = function () {
+        const order = state.orders.find((o) => o.orderCode === state.selectedTrackerCode);
+        if (!order || !state.pendingSlipDataUrl) {
+          showToast('กรุณาเลือกรูปสลิปโอนเงินก่อนยืนยันค่ะ');
+          return;
+        }
+        const now = new Date();
+        order.slipDataUrl = state.pendingSlipDataUrl;
+        order.slipUploadedAt = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        order.status = 'รอการตรวจสอบ';
+        delete order.expiresAt;
+
+        state.pendingSlipDataUrl = '';
+        saveOrders(state.orders);
+        if (loadActiveUnpaidCode() === order.orderCode) {
+          saveActiveUnpaidCode('');
+        }
+        syncToAppsScript('uploadSlip', {
+          orderCode: order.orderCode,
+          slipUploadedAt: order.slipUploadedAt,
+          slipDataUrl: order.slipDataUrl
+        });
+
+        updateRecoveryBanner();
+        renderTracker();
+        showToast('อัปโหลดสลิปเรียบร้อยแล้ว สถานะเปลี่ยนเป็น "รอการตรวจสอบ" ค่ะ');
+      };
+
+      // =========================================================================
+      // Initial Boot
+      // =========================================================================
+      initShopLogo();
+      renderCatalog();
+      renderCart();
+      startCountdownLoop();
+    })();
+  </script>
+</body>
+</html>
